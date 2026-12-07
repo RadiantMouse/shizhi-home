@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拾知 — 从你的记忆库，长出每一道题</title>
+  <meta name="description" content="拾知是一款温润、克制的个人深度复习工作台。所有题目源自你自己的记忆库，自创多元题型拒绝无意义选择题，让 AI 真正参与每一步学习。">
+  <meta name="theme-color" content="#FBF9F6">
+  <link rel="icon" type="image/png" href="assets/shizhi-logo.png">
+  <link rel="apple-touch-icon" href="assets/shizhi-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 4 种性格鲜明的编辑部混排字体：思源宋体 + 站酷小薇/手写楷书 + 杂志斜体 Newsreader + 等宽 JetBrains Mono + 思源黑体 -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Ma+Shan+Zheng&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <!-- 全页底层「随时缓慢流动 + 鼠标感应泛光」网格 Canvas -->
+  <canvas class="ambient-grid-canvas" id="ambientGridCanvas" aria-hidden="true"></canvas>
+
+  <!-- 悬浮毛玻璃胶囊导航 -->
+  <header class="floating-nav-wrap" id="floatingNavWrap">
+    <nav class="floating-nav" aria-label="主导航">
+      <a class="nav-brand" href="#hero" aria-label="拾知首页">
+        <img src="assets/shizhi-logo.png" alt="拾知标志" width="26" height="26">
+        <span class="brand-serif">拾知</span>
+        <em class="brand-latin">Shizhi</em>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#cinema" data-nav="cinema">宣传片</a>
+        <a href="#memory" data-nav="memory">记忆库</a>
+        <a href="#ai-craft" data-nav="ai-craft">AI 伴学</a>
+        <a href="#panorama" data-nav="panorama">工作台</a>
+        <a href="#pillars" data-nav="pillars">理念</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="nav-link-quiet" href="#ai-craft">交互体验</a>
+        <a class="pill-btn pill-dark pill-sm" href="#download">下载拾知</a>
+        <button class="nav-menu-btn" id="mobileMenuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="3" y1="6.5" x2="17" y2="6.5" />
+            <line x1="3" y1="13.5" x2="17" y2="13.5" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a href="#cinema">宣传片</a>
+      <a href="#memory">记忆库</a>
+      <a href="#ai-craft">AI 伴学</a>
+      <a href="#panorama">工作台</a>
+      <a href="#pillars">理念</a>
+      <a href="#ai-craft">交互体验</a>
+      <a class="pill-btn pill-dark" href="#download">下载拾知</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ================================================================
+         第一幕 · 首屏 Hero（流动弥散渐变 + 移动蓝图网格 Canvas + 多字体字幕动效 + 3 层重叠实机舞台）
+         ================================================================ -->
+    <section class="canvas-shell hero-shell" id="hero">
+      <div class="hero-card">
+        <!-- 动态流动多色弥散渐变层 + 首屏专属移动网格 Canvas -->
+        <div class="mesh-aurora" aria-hidden="true">
+          <span class="aurora-blob blob-sky"></span>
+          <span class="aurora-blob blob-peach"></span>
+          <span class="aurora-blob blob-mint"></span>
+        </div>
+        <canvas class="hero-grid-canvas" id="heroGridCanvas" aria-hidden="true"></canvas>
+
+        <!-- 拼贴撞色纸片边角装饰（几何材质碰撞，不呆板） -->
+        <div class="hero-collage-strip strip-left" aria-hidden="true"></div>
+        <div class="hero-collage-strip strip-right" aria-hidden="true"></div>
+
+        <div class="hero-copy">
+          <h1 class="hero-title" data-subtitle-hero>
+            <span class="title-mask"><span class="title-line">告别别人的选择题，</span></span>
+            <span class="title-mask"><span class="title-line">从<span class="hand-highlight">你的记忆库</span>长出真题。</span></span>
+          </h1>
+          <p class="hero-sub" data-subtitle-blur>
+            自创多元题型，让 <em class="latin-italic">AI</em> 真正参与每一步思考。<br>
+            把散落的笔记、听记与错题，拼贴成一张只属于你的个人复习蓝图。
+          </p>
+          <div class="hero-cta-row" data-hero-pop>
+            <a class="pill-btn pill-dark pill-lg" href="#download">免费下载拾知</a>
+            <a class="pill-btn pill-frosted pill-lg" href="#cinema" id="heroWatchBtn">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <polygon points="6,4 16,10 6,16" />
+              </svg>
+              <span>观看宣传片</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 层重叠实机组合舞台（主窗 + 左上悬浮门禁贴片 + 右下悬浮指令卡与小老鼠手账邮票） -->
+        <div class="hero-overlap-stage" id="heroWindowStage">
+          <!-- 左上悬浮叠卡：每日门禁 -->
+          <div class="hero-float-card float-gate" data-float-depth="26" data-parallax="-32">
+            <div class="float-badge">每日门禁 · 精准推题</div>
+            <img src="assets/gate_2x.png" alt="每日门禁预览" width="2880" height="1620" loading="eager">
+          </div>
+
+          <!-- 中央主舞台：三栏深度复盘窗口 -->
+          <div class="app-window" id="heroAppWindow">
+            <div class="window-chrome" aria-hidden="true">
+              <span class="win-dots"><i></i><i></i><i></i></span>
+              <span class="win-title">拾知 · <em class="latin-italic">Personal Study Blueprint</em></span>
+              <span class="win-meta">LOCAL FIRST · 0 CLOUD LOCK</span>
+            </div>
+            <div class="window-media">
+              <img src="assets/quiz_three_2x.png" alt="拾知三栏深度复盘实机界面：左侧专属错题，中间手写笔记，右侧 AI 实时追问" width="2880" height="1620" loading="eager">
+            </div>
+          </div>
+
+          <!-- 右下悬浮叠卡：小老鼠书桌邮票 + 快捷指令小窗 -->
+          <div class="hero-float-card float-desk" data-float-depth="34" data-parallax="26">
+            <img src="assets/reading-desk.webp" alt="静谧书桌插画" width="600" height="400" loading="eager">
+            <span class="stamp-caption">每一页笔记，都不再沉睡</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第二幕 · 透明呼吸宣言带（透出底层流动网格 + 混排大字字幕特效 + 5 枚动态图标）
+         ================================================================ -->
+    <section class="cream-band statement-band">
+      <div class="statement-inner">
+        <h2 class="statement-title" data-subtitle-reveal>
+          拾知不只是刷题工具，<br>
+          它是为<span class="hand-ink">你的思考</span>与<em class="latin-display">Memory</em>而生。
+        </h2>
+
+        <div class="pillar-icons" data-stagger-group>
+          <div class="pillar-icon-item" data-stagger-item>
+            <span class="icon-disc disc-blue">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 8.5C6 6.8 7.3 5.5 9 5.5h14c1.7 0 3 1.3 3 3v15c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3v-15Z" />
+                <path d="M11 11.5h10M11 16h10M11 20.5h6" />
+              </svg>
+            </span>
+            <span>个人记忆库</span>
+          </div>
+
+          <div class="pillar-icon-item" data-stagger-item>
+            <span class="icon-disc disc-amber">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5.5" y="6" width="9" height="9" rx="2.5" />
+                <rect x="17.5" y="6" width="9" height="9" rx="2.5" />
+                <rect x="5.5" y="17.5" width="9" height="9" rx="2.5" />
+                <path d="M22 18v8M18 22h8" />
+              </svg>
+            </span>
+            <span>自创多元题型</span>
+          </div>
+
+          <div class="pillar-icon-item" data-stagger-item>
+            <span class="icon-disc disc-sage">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 5.5v4M16 22.5v4M5.5 16h4M22.5 16h4" />
+                <path d="M8.6 8.6l2.8 2.8M20.6 20.6l2.8 2.8M23.4 8.6l-2.8 2.8M11.4 20.6l-2.8 2.8" />
+                <circle cx="16" cy="16" r="3" />
+              </svg>
+            </span>
+            <span>AI 伴学追问</span>
+          </div>
+
+          <div class="pillar-icon-item" data-stagger-item>
+            <span class="icon-disc disc-coral">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6.5 24.5 25.5 7.5" />
+                <path d="M18.5 7.5h7v7" />
+                <path d="M9 11l3 3M20 20l3 3" />
+              </svg>
+            </span>
+            <span>Z 键一刀斩</span>
+          </div>
+
+          <div class="pillar-icon-item" data-stagger-item>
+            <span class="icon-disc disc-indigo">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="16" cy="16" r="10.5" />
+                <path d="M16 10.5v5.8l3.8 2.4" />
+              </svg>
+            </span>
+            <span>全景数据雷达</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第三幕 · 首屏紧随其后的大画幅影院放映画布（深邃星夜×蓝图微光渐变 + 动态细网格）
+         ================================================================ -->
+    <section class="canvas-shell cinema-shell" id="cinema">
+      <div class="cinema-card" id="cinemaCard">
+        <div class="cinema-mesh" aria-hidden="true"></div>
+        <div class="cinema-top">
+          <h2 class="card-serif-title card-serif-light" data-subtitle-reveal>
+            两分钟，看一场复习如何<span class="hand-light">彻底不同</span>。
+          </h2>
+          <p class="card-sub-light" data-subtitle-blur>从清晨的每日门禁，到 AI 陪你剖开错因，再到按下一刀斩的干脆瞬间。</p>
+        </div>
+
+        <div class="cinema-player" id="cinemaPlayer" data-state="idle">
+          <div class="cinema-stage">
+            <video id="promoVideo" class="cinema-video" playsinline preload="metadata" poster="assets/quiz_cockpit_2x.png" aria-label="拾知产品宣传片"></video>
+
+            <div class="cinema-fallback" id="cinemaFallback" hidden>
+              <img src="assets/quiz_cockpit_2x.png" alt="拾知宣传片待映封面" class="cinema-fallback-img">
+              <div class="cinema-fallback-msg">
+                <p class="fallback-title">新版宣传片即将上线</p>
+                <p class="fallback-sub">新片渲染完成后将在此呈现完整实机影片。</p>
+              </div>
+            </div>
+
+            <button class="cinema-play-btn" id="cinemaPlayBig" type="button" aria-label="播放宣传片">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="8,5 20,12 8,19" />
+              </svg>
+            </button>
+
+            <div class="cinema-bar" id="cinemaControls">
+              <button class="c-btn" id="ctrlPlayPause" type="button" aria-label="播放或暂停">
+                <svg class="i-play" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><polygon points="6,4 16,10 6,16" /></svg>
+                <svg class="i-pause" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.5" height="12" rx="1" /><rect x="11.5" y="4" width="3.5" height="12" rx="1" /></svg>
+              </button>
+
+              <span class="c-time" id="ctrlTime">00:00 / 00:00</span>
+
+              <label class="c-range-wrap" aria-label="播放进度">
+                <input class="c-range" id="ctrlScrubber" type="range" min="0" max="1000" value="0" step="1">
+              </label>
+
+              <button class="c-btn" id="ctrlMute" type="button" aria-label="静音或取消静音">
+                <svg class="i-vol" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4,8 7.5,8 12,4.5 12,15.5 7.5,12 4,12" /><path d="M14.8 7.5a3.8 3.8 0 0 1 0 5" /></svg>
+                <svg class="i-muted" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4,8 7.5,8 12,4.5 12,15.5 7.5,12 4,12" /><line x1="14.5" y1="8" x2="18" y2="11.5" /><line x1="18" y1="8" x2="14.5" y2="11.5" /></svg>
+              </button>
+
+              <button class="c-btn" id="ctrlFullscreen" type="button" aria-label="全屏播放">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,8 4,4 8,4" /><polyline points="12,4 16,4 16,8" /><polyline points="16,12 16,16 12,16" /><polyline points="8,16 4,16 4,12" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第四幕 · 双材质拼接碰撞画布（左侧横线手账暖纸 × 右侧蓝图雾蓝渐变 + 3 层叠放交互拼贴图组）
+         ================================================================ -->
+    <section class="canvas-shell" id="memory">
+      <div class="story-card split-collage-memory">
+        <div class="collage-half collage-lined-paper" aria-hidden="true"></div>
+        <div class="collage-half collage-blueprint-wash" aria-hidden="true"></div>
+
+        <div class="story-asymmetric">
+          <!-- 左侧：3 层重叠拼贴画廊（随滚轮摊开，鼠标悬停任意一层丝滑前置浮起） -->
+          <div class="collage-stack" id="memoryCollageStack">
+            <figure class="stack-card stack-back" data-parallax="24">
+              <img src="assets/today_2x.png" alt="拾知今日学习概览" width="2880" height="1620" loading="lazy">
+            </figure>
+
+            <figure class="stack-card stack-mid" data-parallax="-18">
+              <img src="assets/gate_2x.png" alt="拾知每日门禁界面" width="2880" height="1620" loading="lazy">
+            </figure>
+
+            <figure class="stack-card stack-sticker" data-parallax="-38">
+              <img src="assets/reading-desk.webp" alt="伏案学习小老鼠插画" width="600" height="400" loading="lazy">
+              <figcaption class="sticker-hand-note">今日遗忘曲线 · 精准推题</figcaption>
+            </figure>
+          </div>
+
+          <!-- 右侧：多字体混排编辑部叙事 -->
+          <div class="story-editorial-col" data-parallax="12">
+            <h2 class="story-serif-h2" data-subtitle-reveal>
+              所有的题，<br>都长自<span class="xiaowei-accent">你自己的记忆库</span>。
+            </h2>
+            <p class="story-body" data-subtitle-blur>
+              公共大题库让人越刷越麻木，自己记下的课堂听记与笔记反而沉在箱底。拾知把你的每一份思考沉淀为专属记忆库——每天清晨推开一道清爽的「每日门禁」，只攻今天最该复盘的薄弱节点。
+            </p>
+
+            <div class="sketch-grid-2x2" data-stagger-group>
+              <div class="sketch-cell" data-stagger-item>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4H19v16H7.5A2.5 2.5 0 0 1 5 17.5v-11Z" />
+                  <path d="M9 8h6M9 12h5" />
+                </svg>
+                <span>听记与笔记入库</span>
+              </div>
+              <div class="sketch-cell" data-stagger-item>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="5" width="16" height="15" rx="3" />
+                  <path d="M8 3v4M16 3v4M4 10h16" />
+                </svg>
+                <span>每日轮次门禁</span>
+              </div>
+              <div class="sketch-cell" data-stagger-item>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 17 10 11l4 4 6-7" />
+                  <path d="M16 8h4v4" />
+                </svg>
+                <span>直击薄弱提醒队列</span>
+              </div>
+              <div class="sketch-cell" data-stagger-item>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v18M4.5 9.5 12 3l7.5 6.5" />
+                  <path d="M7 21h10" />
+                </svg>
+                <span>让遗漏真正生长</span>
+              </div>
+            </div>
+
+            <a class="pill-btn pill-dark" href="#ai-craft">亲手试一道自创题 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         书摘字幕带一（滚轴逐字微模糊聚焦 + 色彩染色上浮特效）
+         ================================================================ -->
+    <section class="cream-band quote-band">
+      <div class="quote-inner">
+        <span class="quote-emblem" aria-hidden="true">I</span>
+        <blockquote class="editorial-quote" data-scrub-quote>「有些遗漏，如果只是草草翻过，下次依然会绊倒你。」</blockquote>
+        <p class="quote-footnote">—— <em class="latin-italic">The Study Blueprint</em> · 拾知序言</p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第五幕 · 极光薄荷×暖杏撞色拼贴画布（AI 伴学与 Z 键一刀斩互动工坊）
+         ================================================================ -->
+    <section class="canvas-shell" id="ai-craft">
+      <div class="story-card collage-ai-studio">
+        <div class="studio-mesh-bg" aria-hidden="true"></div>
+        <div class="studio-diagonal-grid" aria-hidden="true"></div>
+
+        <div class="studio-layout">
+          <div class="studio-intro">
+            <div class="studio-intro-copy">
+              <h2 class="story-serif-h2" data-subtitle-reveal>
+                拒绝无意义选择题，<br>让 <em class="latin-display-sm">AI</em> <span class="hand-highlight">真正参与</span>你的学习。
+              </h2>
+              <p class="story-body" data-subtitle-blur>
+                自创记忆库填空、费曼概念简答、四级写作病灶等多元题型，告别「蒙对 ABCD 就翻篇」。答错当下 AI 结合你的历史错因步步追问——真正吃透那一刻，按下 <kbd>Z</kbd> 键干脆「一刀斩」。
+              </p>
+            </div>
+
+            <div class="mode-pills" role="tablist" aria-label="选择体验题型">
+              <button class="mode-pill is-active" role="tab" aria-selected="true" data-case="blank" type="button">记忆库填空</button>
+              <button class="mode-pill" role="tab" aria-selected="false" data-case="feynman" type="button">费曼概念简答</button>
+              <button class="mode-pill" role="tab" aria-selected="false" data-case="essay" type="button">四级写作病灶</button>
+            </div>
+          </div>
+
+          <div class="studio-deck" data-parallax="-14">
+            <div class="slash-stage" id="slashStage">
+              <div class="slash-beam" aria-hidden="true"></div>
+
+              <article class="craft-ui-card" id="demoCard">
+                <div class="ui-card-meta">
+                  <span class="ui-chip" id="demoSourceTag">来自你的记忆库 · L-084 课堂听记</span>
+                  <span class="ui-chip ui-chip-warm" id="demoTypeTag">记忆库填空</span>
+                </div>
+
+                <h3 class="ui-question" id="demoQuestion"></h3>
+                <p class="ui-note" id="demoContext"></p>
+
+                <label class="ui-label" for="demoAnswerInput">写下你的思考，或直接点下方体验 AI 追问</label>
+                <textarea class="ui-textarea" id="demoAnswerInput" rows="3"></textarea>
+
+                <div class="ui-actions">
+                  <button class="pill-btn pill-dark pill-sm" id="askAiBtn" type="button">提交并请 AI 追问</button>
+                  <button class="pill-btn pill-outline-warm pill-sm" id="slashBtn" type="button">吃透了 · 按 <kbd>Z</kbd> 一刀斩</button>
+                </div>
+              </article>
+
+              <div class="slashed-layer" id="slashedOverlay" hidden>
+                <div class="slash-half slash-half-top" aria-hidden="true"></div>
+                <div class="slash-half slash-half-bottom" aria-hidden="true"></div>
+                <div class="slashed-content">
+                  <div class="chop-seal" aria-label="已斩">斩</div>
+                  <p class="slashed-title">已彻底吃透，本轮不再打扰</p>
+                  <p class="slashed-sub">知识点已归档至记忆库，随时可一键撤销复盘。</p>
+                  <button class="pill-btn pill-frosted pill-sm" id="restoreSlashBtn" type="button">复原这道题再试一次</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="craft-ui-card ai-card" aria-live="polite">
+              <div class="ai-head">
+                <span class="ai-status-dot" aria-hidden="true"></span>
+                <span class="ai-head-title">AI 伴学诊断</span>
+                <span class="ai-head-state" id="aiStatus">等待作答</span>
+              </div>
+              <div class="ai-memory-bar" id="aiMemoryHint"></div>
+              <div class="ai-feed" id="aiThread"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第六幕 · 暖杏×桃金×蓝图拼接画布 + 可交互重叠扇形扑克手账画廊（随滚轮摊开 + 悬停抬升）
+         ================================================================ -->
+    <section class="canvas-shell" id="panorama">
+      <div class="story-card collage-panorama">
+        <div class="pano-mesh-bg" aria-hidden="true"></div>
+        <div class="pano-grid-ribbon" aria-hidden="true"></div>
+
+        <div class="fan-header">
+          <h2 class="story-serif-h2" data-subtitle-reveal>
+            复习、四级与手账，<br>摊开在<span class="xiaowei-accent">同一张书桌</span>。
+          </h2>
+          <p class="story-body" data-subtitle-blur>
+            随着滚动轻轻摊开的四块核心模块——悬停任意一张界面即可优雅浮出，点击全幅放大欣赏 2x 视网膜实机细节。
+          </p>
+        </div>
+
+        <!-- 重叠扇形组合画廊（随滚轮从聚拢摊开，悬停任意卡丝滑扶正浮至顶层） -->
+        <div class="fan-deck" id="fanDeck">
+          <button class="fan-card fan-1" type="button" data-lightbox-src="assets/stat_2x.png" data-lightbox-title="学习蓝图数据雷达 · 14 天热力矩阵与各科掌握进度">
+            <div class="fan-card-top">
+              <span class="fan-num">01</span>
+              <div>
+                <strong>学习数据雷达</strong>
+                <span>14 天热力矩阵与薄弱锁定</span>
+              </div>
+            </div>
+            <div class="fan-img-wrap">
+              <img src="assets/stat_2x.png" alt="拾知学习蓝图数据雷达实机界面" width="2880" height="1620" loading="lazy">
+            </div>
+          </button>
+
+          <button class="fan-card fan-2" type="button" data-lightbox-src="assets/cet4_2x.png" data-lightbox-title="过关四级指挥台 · 五大专项与蓝图画笔生词本">
+            <div class="fan-card-top">
+              <span class="fan-num">02</span>
+              <div>
+                <strong>过关四级指挥台</strong>
+                <span>五专项直达 + 画笔批注生词本</span>
+              </div>
+            </div>
+            <div class="fan-img-wrap">
+              <img src="assets/cet4_2x.png" alt="拾知过关四级指挥台实机界面" width="2880" height="1620" loading="lazy">
+            </div>
+          </button>
+
+          <button class="fan-card fan-3" type="button" data-lightbox-src="assets/notes_2x.png" data-lightbox-title="知识蓝图手账台 · 费曼复盘模板与三纸张切换">
+            <div class="fan-card-top">
+              <span class="fan-num">03</span>
+              <div>
+                <strong>知识蓝图手账台</strong>
+                <span>费曼模板 + 横线/方格/纯白纸</span>
+              </div>
+            </div>
+            <div class="fan-img-wrap">
+              <img src="assets/notes_2x.png" alt="拾知知识蓝图手账台实机界面" width="2880" height="1620" loading="lazy">
+            </div>
+          </button>
+
+          <button class="fan-card fan-4" type="button" data-lightbox-src="assets/cmd_2x.png" data-lightbox-title="全键盘极速指令 · 随时 Ctrl+K 瞬移全站">
+            <div class="fan-card-top">
+              <span class="fan-num">04</span>
+              <div>
+                <strong>全键盘极速指挥</strong>
+                <span>Ctrl+K 瞬移任意模块与题库</span>
+              </div>
+            </div>
+            <div class="fan-img-wrap">
+              <img src="assets/cmd_2x.png" alt="拾知全键盘快捷指令面板实机界面" width="2880" height="1620" loading="lazy">
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第七幕 · 三联渐变拼接纵卡画廊（告别纯色：蓝图点阵渐变 × 晴空桃金渐变 × 森林方格渐变）
+         ================================================================ -->
+    <section class="cream-band trio-band" id="pillars">
+      <div class="trio-head">
+        <h2 class="statement-title statement-title-md" data-subtitle-reveal>
+          安静、克制，把学习的<span class="hand-ink">主权</span>还给你。
+        </h2>
+      </div>
+
+      <div class="trio-grid">
+        <article class="trio-card trio-grad-1" data-parallax="-18">
+          <div class="trio-top-row">
+            <div class="trio-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="6" width="20" height="16" rx="3.5" />
+                <path d="M9 12h10M9 16h6" />
+              </svg>
+            </div>
+            <span class="trio-latin">Local-First</span>
+          </div>
+          <h3>100% 本地留存</h3>
+          <p>错题档案、手写笔记、AI 对话与进度存档全部留在你自己的电脑里。不强制登录，零云端订阅绑架，随时一键导出备份。</p>
+          <div class="trio-overlap-shots">
+            <img class="trio-shot-main" src="assets/today_2x.png" alt="拾知本地每日学习概览" width="2880" height="1620" loading="lazy">
+            <img class="trio-shot-sub" src="assets/quiz_card_2x.png" alt="专属题卡预览" width="1308" height="1246" loading="lazy">
+          </div>
+        </article>
+
+        <article class="trio-card trio-grad-2" data-parallax="18">
+          <div class="trio-top-row">
+            <div class="trio-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="7" width="21" height="14" rx="3" />
+                <path d="M8 12h2M13 12h2M18 12h2M9 16h10" />
+              </svg>
+            </div>
+            <span class="trio-latin">Keyboard Flow</span>
+          </div>
+          <h3>全键盘心流体验</h3>
+          <p>数字键作答、回车推进、<kbd>Z</kbd> 键一刀斩、<kbd>Ctrl+K</kbd> 全局跳转，三十余项静默微交互让你双手不离键盘。</p>
+          <div class="trio-overlap-shots">
+            <img class="trio-shot-main" src="assets/quiz_cockpit_2x.png" alt="拾知刷题蓝图驾驶舱" width="2880" height="1620" loading="lazy">
+            <img class="trio-shot-sub" src="assets/cmd_2x.png" alt="快捷指令面板" width="2880" height="1620" loading="lazy">
+          </div>
+        </article>
+
+        <article class="trio-card trio-grad-3" data-parallax="-12">
+          <div class="trio-top-row">
+            <div class="trio-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 4.5v3.5M14 20v3.5M4.5 14H8M20 14h3.5" />
+                <circle cx="14" cy="14" r="4.5" />
+              </svg>
+            </div>
+            <span class="trio-latin">Your Own AI</span>
+          </div>
+          <h3>接入你信任的 AI</h3>
+          <p>自由填入你的大模型 API，流式批改、苏格拉底式追问与四级写作病灶提取透明可控，真正让 AI 陪你学透每一道题。</p>
+          <div class="trio-overlap-shots">
+            <img class="trio-shot-main" src="assets/quiz_three_2x.png" alt="拾知 AI 伴学追问实机界面" width="2880" height="1620" loading="lazy">
+            <img class="trio-shot-sub" src="assets/cet4_detail_2x.png" alt="四级精批预览" width="2880" height="1620" loading="lazy">
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         书摘字幕带二（滚轴逐字微模糊聚焦 + 上浮染色）
+         ================================================================ -->
+    <section class="cream-band quote-band quote-band-compact">
+      <div class="quote-inner">
+        <span class="quote-emblem" aria-hidden="true">II</span>
+        <blockquote class="editorial-quote" data-scrub-quote>「拾起每一次遗漏，让知识在自己的节奏里真正生长。」</blockquote>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第八幕 · 森林日出多色流体渐变底部转化大画布（空壳下载按钮）
+         ================================================================ -->
+    <section class="canvas-shell cta-shell" id="download">
+      <div class="cta-card">
+        <div class="cta-forest-veil" aria-hidden="true">
+          <img src="assets/forest-cover.webp" alt="" width="1200" height="800" loading="lazy">
+        </div>
+        <div class="cta-grid-overlay" aria-hidden="true"></div>
+
+        <div class="cta-inner">
+          <div class="cta-copy">
+            <h2 class="cta-title" data-subtitle-reveal>让我们<span class="hand-ink">开始吧</span>。</h2>
+            <p class="cta-sub">Windows 本地开箱即用，数据永远只属于你。</p>
+          </div>
+
+          <div class="cta-buttons">
+            <a class="pill-btn pill-white pill-lg" href="#ai-craft">先体验交互工坊</a>
+            <button class="pill-btn pill-dark pill-lg" id="downloadMainBtn" type="button">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3v10" />
+                <path d="M6.2 9.8 10 13.6l3.8-3.8" />
+                <path d="M4 16.5h12" />
+              </svg>
+              <span id="downloadBtnText">下载拾知桌面版（Windows）</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="download-notice" id="downloadDrawer" hidden>
+          <p class="notice-title">桌面安装包即将开放下载</p>
+          <p class="notice-desc">拾知 Windows 安装包正在完成最终打包与校验，你可以先点击「先体验交互工坊」亲手试玩 AI 伴学追问与按 Z 键一刀斩。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 超大圆角哑光深邃页脚（带微光渐变边缘） -->
+  <footer class="canvas-shell footer-shell">
+    <div class="footer-card">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <div class="footer-brand">
+            <img src="assets/shizhi-logo.png" alt="拾知" width="32" height="32" loading="lazy">
+            <span>拾知</span>
+            <em class="footer-latin">Shizhi</em>
+          </div>
+          <p class="footer-slogan">拾起每一次遗漏，让知识真正生长。</p>
+        </div>
+
+        <div class="footer-cols">
+          <div class="footer-col">
+            <strong>探索</strong>
+            <a href="#hero">首页序幕</a>
+            <a href="#cinema">产品宣传片</a>
+            <a href="#memory">个人记忆库</a>
+            <a href="#ai-craft">AI 伴学与一刀斩</a>
+          </div>
+          <div class="footer-col">
+            <strong>工作台</strong>
+            <a href="#panorama">学习数据雷达</a>
+            <a href="#panorama">过关四级指挥台</a>
+            <a href="#panorama">知识蓝图手账台</a>
+            <a href="#pillars">本地与心流理念</a>
+          </div>
+          <div class="footer-col">
+            <strong>开始使用</strong>
+            <a href="#download">下载 Windows 版</a>
+            <a href="#ai-craft">交互工坊试玩</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 拾知 · 个人深度复习工作台</span>
+        <span>简体中文 · 纯本地离线优先</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 高清 2x 实机图灯箱 -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <span id="lightboxTitle"></span>
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭大图预览">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="5" y1="5" x2="15" y2="15" />
+            <line x1="15" y1="5" x2="5" y2="15" />
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- 丝滑惯性滚动与滚轴时间轴引擎 -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
