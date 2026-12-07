@@ -5,7 +5,7 @@
 
 const SHIZHI_CONFIG = {
   promoVideo: {
-    src: 'assets/promo.mp4',
+    src: 'assets/promo-bauhaus-60fps.mp4',
     poster: 'assets/quiz_cockpit_2x.webp'
   },
   download: {
