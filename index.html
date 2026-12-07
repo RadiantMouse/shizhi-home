@@ -17,11 +17,25 @@
 <body>
   <a class="skip-link" href="#main-content">跳至正文内容</a>
 
-  <!-- 全页底层「纯 GPU 合成层缓慢流动网格」+ 轻量鼠标柔光（0% CPU 重绘，锁定 60fps） -->
+  <!-- 开场蓝图预加载幕布（等待首屏图片、字体与关键资源就绪后丝滑揭幕） -->
+  <div class="preloader" id="preloader" aria-live="polite">
+    <div class="preloader-inner">
+      <div class="preloader-brand">
+        <img src="assets/shizhi-logo.png" alt="拾知" width="44" height="44">
+        <span class="preloader-name">拾知</span>
+      </div>
+      <p class="preloader-tagline">正在铺开你的学习蓝图…</p>
+      <div class="preloader-track" aria-hidden="true">
+        <span class="preloader-bar" id="preloaderBar"></span>
+      </div>
+      <span class="preloader-pct" id="preloaderPct">0%</span>
+    </div>
+  </div>
+
+  <!-- 全页底层「纯 GPU 合成层缓慢流动网格」（0% CPU 重绘，锁定 60fps） -->
   <div class="ambient-grid-stage" aria-hidden="true">
     <div class="ambient-grid-layer"></div>
   </div>
-  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
 
   <!-- 悬浮毛玻璃胶囊导航 -->
   <header class="floating-nav-wrap" id="floatingNavWrap">
@@ -659,10 +673,7 @@
     </div>
   </div>
 
-  <!-- 丝滑惯性滚动与滚轴时间轴引擎 -->
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <!-- 零外部 CDN 阻塞：纯原生 60fps 交互与动效引擎 -->
   <script src="app.js" defer></script>
 </body>
 </html>

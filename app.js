@@ -1,6 +1,5 @@
 /* ==========================================================================
-   拾知 · 升级版动态拼贴滚轴叙事与统一配置
-   新宣传片跑完 / 安装包打好后，改下方 SHIZHI_CONFIG 即可 1 秒更新！
+   拾知 · 零外链 60fps 极致丝滑引擎 + 开场预加载幕布 + 后台视频预缓存
    ========================================================================== */
 
 const SHIZHI_CONFIG = {
@@ -14,6 +13,19 @@ const SHIZHI_CONFIG = {
     buttonText: '下载拾知桌面版（Windows）'
   }
 };
+
+const PRELOAD_IMAGES = [
+  'assets/shizhi-logo.png',
+  'assets/quiz_three_2x.webp',
+  'assets/gate_2x.webp',
+  'assets/reading-desk.webp',
+  'assets/quiz_cockpit_2x.webp',
+  'assets/today_2x.webp',
+  'assets/stat_2x.webp',
+  'assets/cet4_2x.webp',
+  'assets/notes_2x.webp',
+  'assets/cmd_2x.webp'
+];
 
 const DEMO_CASES = {
   blank: {
@@ -83,38 +95,82 @@ function formatTime(sec) {
 }
 
 /* ==========================================================================
-   1. 轻量鼠标柔光跟随（纯 transform 合成，零 Canvas 重绘，锁定 60fps）
+   1. 开场蓝图预加载幕布（真实预加载图片 + 字体 + 后台静默预缓存 60fps 视频）
    ========================================================================== */
-function initCursorAura() {
-  const aura = document.getElementById('cursorAura');
-  if (!aura || window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 1024) {
-    return;
+function runPreloader(onVideoCached) {
+  const preloader = document.getElementById('preloader');
+  const bar = document.getElementById('preloaderBar');
+  const pct = document.getElementById('preloaderPct');
+
+  if (!preloader) return;
+  document.body.classList.add('is-loading');
+
+  let doneCount = 0;
+  const totalTasks = PRELOAD_IMAGES.length + 1; // 10 张图 + 字体就绪
+  let finished = false;
+
+  function setProgress(ratio) {
+    const val = Math.min(100, Math.round(ratio * 100));
+    if (bar) bar.style.width = `${val}%`;
+    if (pct) pct.textContent = `${val}%`;
   }
 
-  let targetX = -400;
-  let targetY = -400;
-  let rafId = 0;
-
-  function render() {
-    rafId = 0;
-    aura.style.transform = `translate3d(${targetX - 170}px, ${targetY - 170}px, 0)`;
+  function stepDone() {
+    doneCount += 1;
+    setProgress(doneCount / totalTasks);
+    if (doneCount >= totalTasks) finish();
   }
 
-  window.addEventListener('mousemove', (e) => {
-    targetX = e.clientX;
-    targetY = e.clientY;
-    aura.style.opacity = '1';
-    if (!rafId) rafId = requestAnimationFrame(render);
-  }, { passive: true });
+  function finish() {
+    if (finished) return;
+    finished = true;
+    setProgress(1);
+    setTimeout(() => {
+      preloader.classList.add('is-done');
+      document.body.classList.remove('is-loading');
+      setTimeout(() => preloader.remove(), 750);
+    }, 180);
+  }
+
+  // 并行解码所有核心 WebP 图片，进场后零卡顿、零白块
+  PRELOAD_IMAGES.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+    if (img.decode) {
+      img.decode().then(stepDone).catch(stepDone);
+    } else {
+      img.onload = stepDone;
+      img.onerror = stepDone;
+    }
+  });
+
+  // 等待字体就绪（最多 1.2s 超时，绝不被外部字体阻塞）
+  const fontPromise = document.fonts ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontPromise, new Promise((r) => setTimeout(r, 1200))]).then(stepDone);
+
+  // 后台静默拉取 60fps 宣传片到内存 Blob，用户点播放 0 秒起播、全程 0 缓冲
+  if (SHIZHI_CONFIG.promoVideo.src && window.fetch && location.protocol.startsWith('http')) {
+    fetch(SHIZHI_CONFIG.promoVideo.src)
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (blob && typeof onVideoCached === 'function') {
+          onVideoCached(URL.createObjectURL(blob));
+        }
+      })
+      .catch(() => {});
+  }
+
+  // 最多 2.4 秒硬上限自动揭幕，绝不让访客干等
+  setTimeout(finish, 2400);
 }
 
 /* ==========================================================================
-   2. 丝滑滚轴叙事 + 字幕出现特效 + 重叠画廊摊开动效
+   2. 零卡顿纯原生 60fps 显影与书摘逐字点亮（无滚轮劫持、无 Reflow）
    ========================================================================== */
-function initMotionEngine() {
+function initLightweightMotion() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 准备书摘逐字点亮（按逗号自然对称换行）
+  // 准备书摘逐字点亮节点（按逗号优雅分行）
   const quotes = Array.from(document.querySelectorAll('[data-scrub-quote]'));
   quotes.forEach((el) => {
     const text = el.textContent.trim();
@@ -126,6 +182,7 @@ function initMotionEngine() {
       const span = document.createElement('span');
       span.className = 'q-char';
       span.textContent = ch;
+      if (prefersReduced) span.classList.add('is-lit');
       frag.appendChild(span);
       if (idx === commaIdx && chars.length > 16) {
         frag.appendChild(document.createElement('br'));
@@ -134,264 +191,53 @@ function initMotionEngine() {
     el.appendChild(frag);
   });
 
-  if (prefersReduced) {
-    document.querySelectorAll('.q-char').forEach((c) => c.classList.add('is-lit'));
-    return;
-  }
+  if (prefersReduced) return;
 
-  // Lenis 惯性丝滑滚动
-  let lenis = null;
-  if (typeof window.Lenis === 'function') {
-    lenis = new window.Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.95
-    });
+  // 单个高性能 IntersectionObserver 驱动各幕标题、卡片组入场
+  const revealTargets = document.querySelectorAll(
+    '[data-subtitle-reveal], section:not(#hero) [data-subtitle-blur], [data-stagger-item], #fanDeck .fan-card'
+  );
+  revealTargets.forEach((el) => el.classList.add('reveal-ready'));
 
-    if (window.gsap && window.ScrollTrigger) {
-      lenis.on('scroll', window.ScrollTrigger.update);
-      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
-      window.gsap.ticker.lagSmoothing(0);
-    } else {
-      const loop = (t) => {
-        lenis.raf(t);
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener('click', (e) => {
-        const id = anchor.getAttribute('href');
-        if (!id || id === '#') return;
-        const target = document.querySelector(id);
-        if (target) {
-          e.preventDefault();
-          lenis.scrollTo(target, { offset: -76 });
-        }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const siblings = el.parentElement
+          ? Array.from(el.parentElement.children).filter((n) => n.classList.contains('reveal-ready'))
+          : [];
+        const idx = Math.max(0, siblings.indexOf(el));
+        el.style.transitionDelay = `${Math.min(idx * 65, 260)}ms`;
+        el.classList.add('is-visible');
+        io.unobserve(el);
       });
-    });
-  }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+  );
 
-  // 主路径：GSAP + ScrollTrigger
-  if (window.gsap && window.ScrollTrigger) {
-    const { gsap, ScrollTrigger } = window;
-    gsap.registerPlugin(ScrollTrigger);
+  revealTargets.forEach((el) => io.observe(el));
 
-    // A. 首屏电影字幕遮罩上涌 + 副标题微模糊清晰聚焦
-    const heroLines = document.querySelectorAll('[data-subtitle-hero] .title-line');
-    if (heroLines.length) {
-      gsap.from(heroLines, {
-        yPercent: 115,
-        opacity: 0,
-        duration: 1.0,
-        stagger: 0.14,
-        ease: 'power4.out',
-        clearProps: 'transform,opacity'
+  // 书摘大金句：进入视口时平滑阶梯逐字点亮（不占用滚动主线程）
+  const quoteIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const chars = entry.target.querySelectorAll('.q-char');
+        chars.forEach((c, idx) => {
+          setTimeout(() => c.classList.add('is-lit'), idx * 36);
+        });
+        quoteIO.unobserve(entry.target);
       });
-    }
+    },
+    { rootMargin: '0px 0px -12% 0px', threshold: 0.2 }
+  );
 
-    gsap.from('.hero-copy [data-subtitle-blur]', {
-      y: 18,
-      opacity: 0,
-      duration: 0.85,
-      delay: 0.24,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity'
-    });
-
-    gsap.from('[data-hero-pop]', {
-      y: 16,
-      opacity: 0,
-      duration: 0.8,
-      delay: 0.36,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity'
-    });
-
-    // B. 首屏主窗口 3D 滚轴扶正放大
-    const heroWin = document.getElementById('heroAppWindow');
-    if (heroWin) {
-      gsap.fromTo(
-        heroWin,
-        { rotateX: 5.5, scale: 0.94, y: 16 },
-        {
-          rotateX: 0,
-          scale: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#hero',
-            start: 'top top',
-            end: 'bottom 52%',
-            scrub: 0.65
-          }
-        }
-      );
-    }
-
-    // C. 各幕主标题电影字幕出现特效（纯 GPU transform + opacity，绝不掉帧）
-    document.querySelectorAll('[data-subtitle-reveal]').forEach((el) => {
-      gsap.from(el, {
-        y: 30,
-        opacity: 0,
-        duration: 0.85,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 86%',
-          once: true
-        }
-      });
-    });
-
-    document.querySelectorAll('section:not(#hero) [data-subtitle-blur]').forEach((el) => {
-      gsap.from(el, {
-        y: 20,
-        opacity: 0,
-        duration: 0.78,
-        delay: 0.06,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 88%',
-          once: true
-        }
-      });
-    });
-
-    // D. 影院卡片推镜展开
-    const cinemaCard = document.getElementById('cinemaCard');
-    if (cinemaCard) {
-      gsap.fromTo(
-        cinemaCard,
-        { scale: 0.93, y: 34 },
-        {
-          scale: 1,
-          y: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: cinemaCard,
-            start: 'top 92%',
-            end: 'top 24%',
-            scrub: 0.7
-          }
-        }
-      );
-    }
-
-    // E. 书摘大金句：滚轴逐字微模糊聚焦 + 染色上浮
-    quotes.forEach((quoteEl) => {
-      const chars = quoteEl.querySelectorAll('.q-char');
-      if (!chars.length) return;
-      ScrollTrigger.create({
-        trigger: quoteEl,
-        start: 'top 90%',
-        end: 'top 40%',
-        scrub: true,
-        onUpdate: (self) => {
-          const litCount = Math.round(self.progress * chars.length);
-          chars.forEach((c, idx) => c.classList.toggle('is-lit', idx < litCount));
-        }
-      });
-    });
-
-    // F. 第六幕重叠扇形扑克画廊：随滚轮从聚拢摊开成优雅扇形
-    const fanCards = document.querySelectorAll('#fanDeck .fan-card');
-    if (fanCards.length && window.innerWidth > 1120) {
-      gsap.from(fanCards, {
-        y: 56,
-        opacity: 0,
-        scale: 0.92,
-        stagger: 0.1,
-        duration: 0.9,
-        ease: 'power3.out',
-        clearProps: 'opacity,scale',
-        scrollTrigger: {
-          trigger: '#fanDeck',
-          start: 'top 82%',
-          once: true
-        }
-      });
-    }
-
-    // G. 多层重叠卡片与元素视差
-    document.querySelectorAll('[data-parallax]').forEach((el) => {
-      const delta = Number(el.dataset.parallax) || 0;
-      if (!delta) return;
-      gsap.fromTo(
-        el,
-        { y: delta },
-        {
-          y: -delta,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el.closest('section') || el,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.65
-          }
-        }
-      );
-    });
-
-    // H. 成组轻盈浮现
-    document.querySelectorAll('[data-stagger-group]').forEach((group) => {
-      const items = group.querySelectorAll('[data-stagger-item]');
-      if (!items.length) return;
-      gsap.from(items, {
-        y: 26,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.08,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: group,
-          start: 'top 85%',
-          once: true
-        }
-      });
-    });
-
-    return;
-  }
-
-  // 离线原生降级兜底
-  const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
-  let ticking = false;
-  function nativeScroll() {
-    ticking = false;
-    const vh = window.innerHeight;
-    quotes.forEach((q) => {
-      const rect = q.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.45)));
-      const chars = q.querySelectorAll('.q-char');
-      const litCount = Math.round(p * chars.length);
-      chars.forEach((c, idx) => c.classList.toggle('is-lit', idx < litCount));
-    });
-    parallaxEls.forEach((el) => {
-      const delta = Number(el.dataset.parallax) || 0;
-      const rect = (el.closest('section') || el).getBoundingClientRect();
-      const ratio = (rect.top + rect.height / 2 - vh / 2) / vh;
-      const shift = Math.max(-delta, Math.min(delta, ratio * delta));
-      el.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
-    });
-  }
-  window.addEventListener('scroll', () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(nativeScroll);
-    }
-  }, { passive: true });
-  nativeScroll();
+  quotes.forEach((q) => quoteIO.observe(q));
 }
 
 /* ==========================================================================
-   3. 导航、影院、AI 一刀斩工坊、灯箱、空壳下载
+   3. 导航当前章节高亮 & 移动端抽屉
    ========================================================================== */
 function initNav() {
   const links = Array.from(document.querySelectorAll('.nav-links a[data-nav]'));
@@ -399,17 +245,17 @@ function initNav() {
     .map((a) => ({ a, el: document.getElementById(a.dataset.nav) }))
     .filter((item) => item.el);
 
-  function syncActive() {
-    const mid = window.scrollY + window.innerHeight * 0.35;
-    let activeId = '';
-    for (const { el } of sections) {
-      if (mid >= el.offsetTop) activeId = el.id;
-    }
-    links.forEach((a) => a.classList.toggle('is-current', a.dataset.nav === activeId));
-  }
-
-  window.addEventListener('scroll', syncActive, { passive: true });
-  syncActive();
+  const navIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          links.forEach((a) => a.classList.toggle('is-current', a.dataset.nav === entry.target.id));
+        }
+      });
+    },
+    { rootMargin: '-35% 0px -55% 0px' }
+  );
+  sections.forEach(({ el }) => navIO.observe(el));
 
   const btn = document.getElementById('mobileMenuBtn');
   const drawer = document.getElementById('mobileDrawer');
@@ -428,6 +274,9 @@ function initNav() {
   }
 }
 
+/* ==========================================================================
+   4. 影院 60fps 宣传片播控（支持无缝切换到已预缓冲的内存 Blob）
+   ========================================================================== */
 function initCinema() {
   const player = document.getElementById('cinemaPlayer');
   const video = document.getElementById('promoVideo');
@@ -440,7 +289,7 @@ function initCinema() {
   const timeEl = document.getElementById('ctrlTime');
   const heroWatchBtn = document.getElementById('heroWatchBtn');
 
-  if (!player || !video) return;
+  if (!player || !video) return { attachBlob: () => {} };
 
   if (SHIZHI_CONFIG.promoVideo.poster) video.poster = SHIZHI_CONFIG.promoVideo.poster;
   if (SHIZHI_CONFIG.promoVideo.src) video.src = SHIZHI_CONFIG.promoVideo.src;
@@ -491,10 +340,23 @@ function initCinema() {
   heroWatchBtn?.addEventListener('click', () => {
     setTimeout(() => {
       if (fallback && fallback.hidden && video.paused) video.play().catch(() => {});
-    }, 650);
+    }, 600);
   });
+
+  return {
+    attachBlob(blobUrl) {
+      // 仅在尚未开始播放时无缝切为内存 Blob，保证 0 秒起播、全程 0 缓冲
+      if (video.paused && video.currentTime === 0) {
+        video.src = blobUrl;
+        video.load();
+      }
+    }
+  };
 }
 
+/* ==========================================================================
+   5. AI 伴学追问 & 一刀斩互动工坊
+   ========================================================================== */
 function initAiStudio() {
   const tabs = document.querySelectorAll('.mode-pill');
   const stage = document.getElementById('slashStage');
@@ -623,6 +485,9 @@ function initAiStudio() {
   load('blank');
 }
 
+/* ==========================================================================
+   6. 高清实机大图灯箱 & 空壳下载按钮
+   ========================================================================== */
 function initLightbox() {
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lightboxImg');
@@ -680,11 +545,11 @@ function initDownload() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  initCursorAura();
+  const cinema = initCinema();
+  runPreloader((blobUrl) => cinema.attachBlob(blobUrl));
   initNav();
-  initCinema();
   initAiStudio();
   initLightbox();
   initDownload();
-  initMotionEngine();
+  initLightweightMotion();
 });
