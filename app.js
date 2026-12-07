@@ -6,7 +6,7 @@
 const SHIZHI_CONFIG = {
   promoVideo: {
     src: 'assets/promo.mp4',
-    poster: 'assets/quiz_cockpit_2x.png'
+    poster: 'assets/quiz_cockpit_2x.webp'
   },
   download: {
     url: '',
@@ -83,104 +83,29 @@ function formatTime(sec) {
 }
 
 /* ==========================================================================
-   1. 随时缓慢移动 + 鼠标柔光感应网格（React Bits Squares 灵感）
+   1. 轻量鼠标柔光跟随（纯 transform 合成，零 Canvas 重绘，锁定 60fps）
    ========================================================================== */
-function createMovingGrid(canvas, opts) {
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const size = opts.size || 46;
-  const speedX = prefersReduced ? 0 : (opts.speedX ?? 0.28);
-  const speedY = prefersReduced ? 0 : (opts.speedY ?? 0.22);
-  let ox = 0;
-  let oy = 0;
-  let w = 0;
-  let h = 0;
-  const mouse = { x: -9999, y: -9999 };
-  const trail = new Map();
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = opts.fullscreen
-      ? { width: window.innerWidth, height: window.innerHeight }
-      : canvas.parentElement.getBoundingClientRect();
-    w = Math.max(1, Math.floor(rect.width));
-    h = Math.max(1, Math.floor(rect.height));
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function initCursorAura() {
+  const aura = document.getElementById('cursorAura');
+  if (!aura || window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 1024) {
+    return;
   }
 
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
+  let targetX = -400;
+  let targetY = -400;
+  let rafId = 0;
+
+  function render() {
+    rafId = 0;
+    aura.style.transform = `translate3d(${targetX - 170}px, ${targetY - 170}px, 0)`;
+  }
 
   window.addEventListener('mousemove', (e) => {
-    if (opts.fullscreen) {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    } else {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    }
+    targetX = e.clientX;
+    targetY = e.clientY;
+    aura.style.opacity = '1';
+    if (!rafId) rafId = requestAnimationFrame(render);
   }, { passive: true });
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-
-    ox = (ox + speedX) % size;
-    oy = (oy + speedY) % size;
-
-    // 柔和点亮鼠标经过的网格格点
-    if (mouse.x > 0 && mouse.x < w && mouse.y > 0 && mouse.y < h) {
-      const col = Math.floor((mouse.x - ox) / size);
-      const row = Math.floor((mouse.y - oy) / size);
-      const key = `${col},${row}`;
-      trail.set(key, 1);
-    }
-
-    // 绘制渐隐的鼠标轨迹方块
-    for (const [key, alpha] of trail.entries()) {
-      const [col, row] = key.split(',').map(Number);
-      const x = col * size + ox;
-      const y = row * size + oy;
-      ctx.fillStyle = opts.hoverColor.replace('{a}', (alpha * opts.hoverAlpha).toFixed(3));
-      ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
-      const next = alpha - 0.025;
-      if (next <= 0) trail.delete(key);
-      else trail.set(key, next);
-    }
-
-    // 绘制细工程网格线
-    ctx.strokeStyle = opts.lineColor;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = ox - size; x <= w + size; x += size) {
-      ctx.moveTo(Math.round(x) + 0.5, 0);
-      ctx.lineTo(Math.round(x) + 0.5, h);
-    }
-    for (let y = oy - size; y <= h + size; y += size) {
-      ctx.moveTo(0, Math.round(y) + 0.5);
-      ctx.lineTo(w, Math.round(y) + 0.5);
-    }
-    ctx.stroke();
-
-    // 在部分交叉点画极细十字星刻度
-    ctx.fillStyle = opts.dotColor;
-    for (let x = ox; x <= w; x += size * 2) {
-      for (let y = oy; y <= h; y += size * 2) {
-        ctx.fillRect(x - 1, y - 1, 2, 2);
-      }
-    }
-
-    if (!prefersReduced) {
-      requestAnimationFrame(draw);
-    }
-  }
-
-  draw();
 }
 
 /* ==========================================================================
@@ -270,18 +195,17 @@ function initMotionEngine() {
     gsap.from('.hero-copy [data-subtitle-blur]', {
       y: 18,
       opacity: 0,
-      filter: 'blur(8px)',
-      duration: 0.95,
-      delay: 0.28,
+      duration: 0.85,
+      delay: 0.24,
       ease: 'power3.out',
-      clearProps: 'transform,opacity,filter'
+      clearProps: 'transform,opacity'
     });
 
     gsap.from('[data-hero-pop]', {
       y: 16,
       opacity: 0,
-      duration: 0.85,
-      delay: 0.42,
+      duration: 0.8,
+      delay: 0.36,
       ease: 'power3.out',
       clearProps: 'transform,opacity'
     });
@@ -307,15 +231,14 @@ function initMotionEngine() {
       );
     }
 
-    // C. 各幕主标题电影字幕出现特效（微模糊聚焦 + 上涌 + 字距微收）
+    // C. 各幕主标题电影字幕出现特效（纯 GPU transform + opacity，绝不掉帧）
     document.querySelectorAll('[data-subtitle-reveal]').forEach((el) => {
       gsap.from(el, {
-        y: 34,
+        y: 30,
         opacity: 0,
-        filter: 'blur(7px)',
-        duration: 0.95,
+        duration: 0.85,
         ease: 'power3.out',
-        clearProps: 'transform,opacity,filter',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: el,
           start: 'top 86%',
@@ -326,13 +249,12 @@ function initMotionEngine() {
 
     document.querySelectorAll('section:not(#hero) [data-subtitle-blur]').forEach((el) => {
       gsap.from(el, {
-        y: 22,
+        y: 20,
         opacity: 0,
-        filter: 'blur(5px)',
-        duration: 0.85,
-        delay: 0.08,
+        duration: 0.78,
+        delay: 0.06,
         ease: 'power2.out',
-        clearProps: 'transform,opacity,filter',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: el,
           start: 'top 88%',
@@ -758,30 +680,7 @@ function initDownload() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  // 全页底层温柔流动网格
-  createMovingGrid(document.getElementById('ambientGridCanvas'), {
-    fullscreen: true,
-    size: 52,
-    speedX: 0.22,
-    speedY: 0.16,
-    lineColor: 'rgba(22, 72, 184, 0.055)',
-    dotColor: 'rgba(232, 106, 31, 0.14)',
-    hoverColor: 'rgba(22, 72, 184, {a})',
-    hoverAlpha: 0.08
-  });
-
-  // 首屏大画布专属流动网格（速度稍快、橙蓝微光响应鼠标）
-  createMovingGrid(document.getElementById('heroGridCanvas'), {
-    fullscreen: false,
-    size: 44,
-    speedX: -0.32,
-    speedY: 0.24,
-    lineColor: 'rgba(22, 72, 184, 0.08)',
-    dotColor: 'rgba(232, 106, 31, 0.22)',
-    hoverColor: 'rgba(255, 129, 44, {a})',
-    hoverAlpha: 0.14
-  });
-
+  initCursorAura();
   initNav();
   initCinema();
   initAiStudio();

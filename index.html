@@ -10,15 +10,18 @@
   <link rel="apple-touch-icon" href="assets/shizhi-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- 4 种性格鲜明的编辑部混排字体：思源宋体 + 站酷小薇/手写楷书 + 杂志斜体 Newsreader + 等宽 JetBrains Mono + 思源黑体 -->
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Ma+Shan+Zheng&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <!-- 精简高效混排字体：思源宋体 + 马善政手写 + 杂志斜体 Newsreader + 等宽 Mono（正文用本机高清黑体零延迟） -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Ma+Shan+Zheng&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,600&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳至正文内容</a>
 
-  <!-- 全页底层「随时缓慢流动 + 鼠标感应泛光」网格 Canvas -->
-  <canvas class="ambient-grid-canvas" id="ambientGridCanvas" aria-hidden="true"></canvas>
+  <!-- 全页底层「纯 GPU 合成层缓慢流动网格」+ 轻量鼠标柔光（0% CPU 重绘，锁定 60fps） -->
+  <div class="ambient-grid-stage" aria-hidden="true">
+    <div class="ambient-grid-layer"></div>
+  </div>
+  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
 
   <!-- 悬浮毛玻璃胶囊导航 -->
   <header class="floating-nav-wrap" id="floatingNavWrap">
@@ -66,13 +69,11 @@
          ================================================================ -->
     <section class="canvas-shell hero-shell" id="hero">
       <div class="hero-card">
-        <!-- 动态流动多色弥散渐变层 + 首屏专属移动网格 Canvas -->
-        <div class="mesh-aurora" aria-hidden="true">
-          <span class="aurora-blob blob-sky"></span>
-          <span class="aurora-blob blob-peach"></span>
-          <span class="aurora-blob blob-mint"></span>
+        <!-- 轻量无实时模糊弥散渐变层 + 首屏纯 GPU 流动网格 -->
+        <div class="mesh-aurora" aria-hidden="true"></div>
+        <div class="hero-grid-stage" aria-hidden="true">
+          <div class="hero-grid-layer"></div>
         </div>
-        <canvas class="hero-grid-canvas" id="heroGridCanvas" aria-hidden="true"></canvas>
 
         <!-- 拼贴撞色纸片边角装饰（几何材质碰撞，不呆板） -->
         <div class="hero-collage-strip strip-left" aria-hidden="true"></div>
@@ -103,7 +104,7 @@
           <!-- 左上悬浮叠卡：每日门禁 -->
           <div class="hero-float-card float-gate" data-float-depth="26" data-parallax="-32">
             <div class="float-badge">每日门禁 · 精准推题</div>
-            <img src="assets/gate_2x.png" alt="每日门禁预览" width="2880" height="1620" loading="eager">
+            <img src="assets/gate_2x.webp" alt="每日门禁预览" width="1600" height="900" loading="eager">
           </div>
 
           <!-- 中央主舞台：三栏深度复盘窗口 -->
@@ -114,7 +115,7 @@
               <span class="win-meta">LOCAL FIRST · 0 CLOUD LOCK</span>
             </div>
             <div class="window-media">
-              <img src="assets/quiz_three_2x.png" alt="拾知三栏深度复盘实机界面：左侧专属错题，中间手写笔记，右侧 AI 实时追问" width="2880" height="1620" loading="eager">
+              <img src="assets/quiz_three_2x.webp" alt="拾知三栏深度复盘实机界面：左侧专属错题，中间手写笔记，右侧 AI 实时追问" width="1600" height="900" loading="eager">
             </div>
           </div>
 
@@ -210,10 +211,10 @@
 
         <div class="cinema-player" id="cinemaPlayer" data-state="idle">
           <div class="cinema-stage">
-            <video id="promoVideo" class="cinema-video" playsinline preload="metadata" poster="assets/quiz_cockpit_2x.png" aria-label="拾知产品宣传片"></video>
+            <video id="promoVideo" class="cinema-video" playsinline preload="none" poster="assets/quiz_cockpit_2x.webp" aria-label="拾知产品宣传片"></video>
 
             <div class="cinema-fallback" id="cinemaFallback" hidden>
-              <img src="assets/quiz_cockpit_2x.png" alt="拾知宣传片待映封面" class="cinema-fallback-img">
+              <img src="assets/quiz_cockpit_2x.webp" alt="拾知宣传片待映封面" class="cinema-fallback-img">
               <div class="cinema-fallback-msg">
                 <p class="fallback-title">新版宣传片即将上线</p>
                 <p class="fallback-sub">新片渲染完成后将在此呈现完整实机影片。</p>
@@ -264,11 +265,11 @@
           <!-- 左侧：3 层重叠拼贴画廊（随滚轮摊开，鼠标悬停任意一层丝滑前置浮起） -->
           <div class="collage-stack" id="memoryCollageStack">
             <figure class="stack-card stack-back" data-parallax="24">
-              <img src="assets/today_2x.png" alt="拾知今日学习概览" width="2880" height="1620" loading="lazy">
+              <img src="assets/today_2x.webp" alt="拾知今日学习概览" width="1600" height="900" loading="lazy">
             </figure>
 
             <figure class="stack-card stack-mid" data-parallax="-18">
-              <img src="assets/gate_2x.png" alt="拾知每日门禁界面" width="2880" height="1620" loading="lazy">
+              <img src="assets/gate_2x.webp" alt="拾知每日门禁界面" width="1600" height="900" loading="lazy">
             </figure>
 
             <figure class="stack-card stack-sticker" data-parallax="-38">
@@ -427,7 +428,7 @@
 
         <!-- 重叠扇形组合画廊（随滚轮从聚拢摊开，悬停任意卡丝滑扶正浮至顶层） -->
         <div class="fan-deck" id="fanDeck">
-          <button class="fan-card fan-1" type="button" data-lightbox-src="assets/stat_2x.png" data-lightbox-title="学习蓝图数据雷达 · 14 天热力矩阵与各科掌握进度">
+          <button class="fan-card fan-1" type="button" data-lightbox-src="assets/stat_2x.webp" data-lightbox-title="学习蓝图数据雷达 · 14 天热力矩阵与各科掌握进度">
             <div class="fan-card-top">
               <span class="fan-num">01</span>
               <div>
@@ -436,11 +437,11 @@
               </div>
             </div>
             <div class="fan-img-wrap">
-              <img src="assets/stat_2x.png" alt="拾知学习蓝图数据雷达实机界面" width="2880" height="1620" loading="lazy">
+              <img src="assets/stat_2x.webp" alt="拾知学习蓝图数据雷达实机界面" width="1600" height="900" loading="lazy">
             </div>
           </button>
 
-          <button class="fan-card fan-2" type="button" data-lightbox-src="assets/cet4_2x.png" data-lightbox-title="过关四级指挥台 · 五大专项与蓝图画笔生词本">
+          <button class="fan-card fan-2" type="button" data-lightbox-src="assets/cet4_2x.webp" data-lightbox-title="过关四级指挥台 · 五大专项与蓝图画笔生词本">
             <div class="fan-card-top">
               <span class="fan-num">02</span>
               <div>
@@ -449,11 +450,11 @@
               </div>
             </div>
             <div class="fan-img-wrap">
-              <img src="assets/cet4_2x.png" alt="拾知过关四级指挥台实机界面" width="2880" height="1620" loading="lazy">
+              <img src="assets/cet4_2x.webp" alt="拾知过关四级指挥台实机界面" width="1600" height="900" loading="lazy">
             </div>
           </button>
 
-          <button class="fan-card fan-3" type="button" data-lightbox-src="assets/notes_2x.png" data-lightbox-title="知识蓝图手账台 · 费曼复盘模板与三纸张切换">
+          <button class="fan-card fan-3" type="button" data-lightbox-src="assets/notes_2x.webp" data-lightbox-title="知识蓝图手账台 · 费曼复盘模板与三纸张切换">
             <div class="fan-card-top">
               <span class="fan-num">03</span>
               <div>
@@ -462,11 +463,11 @@
               </div>
             </div>
             <div class="fan-img-wrap">
-              <img src="assets/notes_2x.png" alt="拾知知识蓝图手账台实机界面" width="2880" height="1620" loading="lazy">
+              <img src="assets/notes_2x.webp" alt="拾知知识蓝图手账台实机界面" width="1600" height="900" loading="lazy">
             </div>
           </button>
 
-          <button class="fan-card fan-4" type="button" data-lightbox-src="assets/cmd_2x.png" data-lightbox-title="全键盘极速指令 · 随时 Ctrl+K 瞬移全站">
+          <button class="fan-card fan-4" type="button" data-lightbox-src="assets/cmd_2x.webp" data-lightbox-title="全键盘极速指令 · 随时 Ctrl+K 瞬移全站">
             <div class="fan-card-top">
               <span class="fan-num">04</span>
               <div>
@@ -475,7 +476,7 @@
               </div>
             </div>
             <div class="fan-img-wrap">
-              <img src="assets/cmd_2x.png" alt="拾知全键盘快捷指令面板实机界面" width="2880" height="1620" loading="lazy">
+              <img src="assets/cmd_2x.webp" alt="拾知全键盘快捷指令面板实机界面" width="1600" height="900" loading="lazy">
             </div>
           </button>
         </div>
@@ -506,8 +507,8 @@
           <h3>100% 本地留存</h3>
           <p>错题档案、手写笔记、AI 对话与进度存档全部留在你自己的电脑里。不强制登录，零云端订阅绑架，随时一键导出备份。</p>
           <div class="trio-overlap-shots">
-            <img class="trio-shot-main" src="assets/today_2x.png" alt="拾知本地每日学习概览" width="2880" height="1620" loading="lazy">
-            <img class="trio-shot-sub" src="assets/quiz_card_2x.png" alt="专属题卡预览" width="1308" height="1246" loading="lazy">
+            <img class="trio-shot-main" src="assets/today_2x.webp" alt="拾知本地每日学习概览" width="1600" height="900" loading="lazy">
+            <img class="trio-shot-sub" src="assets/quiz_card_2x.webp" alt="专属题卡预览" width="1308" height="1246" loading="lazy">
           </div>
         </article>
 
@@ -524,8 +525,8 @@
           <h3>全键盘心流体验</h3>
           <p>数字键作答、回车推进、<kbd>Z</kbd> 键一刀斩、<kbd>Ctrl+K</kbd> 全局跳转，三十余项静默微交互让你双手不离键盘。</p>
           <div class="trio-overlap-shots">
-            <img class="trio-shot-main" src="assets/quiz_cockpit_2x.png" alt="拾知刷题蓝图驾驶舱" width="2880" height="1620" loading="lazy">
-            <img class="trio-shot-sub" src="assets/cmd_2x.png" alt="快捷指令面板" width="2880" height="1620" loading="lazy">
+            <img class="trio-shot-main" src="assets/quiz_cockpit_2x.webp" alt="拾知刷题蓝图驾驶舱" width="1600" height="900" loading="lazy">
+            <img class="trio-shot-sub" src="assets/cmd_2x.webp" alt="快捷指令面板" width="1600" height="900" loading="lazy">
           </div>
         </article>
 
@@ -542,8 +543,8 @@
           <h3>接入你信任的 AI</h3>
           <p>自由填入你的大模型 API，流式批改、苏格拉底式追问与四级写作病灶提取透明可控，真正让 AI 陪你学透每一道题。</p>
           <div class="trio-overlap-shots">
-            <img class="trio-shot-main" src="assets/quiz_three_2x.png" alt="拾知 AI 伴学追问实机界面" width="2880" height="1620" loading="lazy">
-            <img class="trio-shot-sub" src="assets/cet4_detail_2x.png" alt="四级精批预览" width="2880" height="1620" loading="lazy">
+            <img class="trio-shot-main" src="assets/quiz_three_2x.webp" alt="拾知 AI 伴学追问实机界面" width="1600" height="900" loading="lazy">
+            <img class="trio-shot-sub" src="assets/cet4_detail_2x.webp" alt="四级精批预览" width="1600" height="900" loading="lazy">
           </div>
         </article>
       </div>
