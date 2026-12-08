@@ -95,9 +95,9 @@ function formatTime(sec) {
 }
 
 /* ==========================================================================
-   1. 开场蓝图预加载幕布（真实预加载图片 + 字体 + 后台静默预缓存 60fps 视频）
+   1. 开场蓝图预加载幕布（预解码核心图片 + 字体就绪，不再与 video 抢带宽）
    ========================================================================== */
-function runPreloader(onVideoCached) {
+function runPreloader() {
   const preloader = document.getElementById('preloader');
   const bar = document.getElementById('preloaderBar');
   const pct = document.getElementById('preloaderPct');
@@ -106,7 +106,7 @@ function runPreloader(onVideoCached) {
   document.body.classList.add('is-loading');
 
   let doneCount = 0;
-  const totalTasks = PRELOAD_IMAGES.length + 1; // 10 张图 + 字体就绪
+  const totalTasks = PRELOAD_IMAGES.length + 1;
   let finished = false;
 
   function setProgress(ratio) {
@@ -129,10 +129,9 @@ function runPreloader(onVideoCached) {
       preloader.classList.add('is-done');
       document.body.classList.remove('is-loading');
       setTimeout(() => preloader.remove(), 750);
-    }, 180);
+    }, 160);
   }
 
-  // 并行解码所有核心 WebP 图片，进场后零卡顿、零白块
   PRELOAD_IMAGES.forEach((src) => {
     const img = new Image();
     img.src = src;
@@ -144,24 +143,10 @@ function runPreloader(onVideoCached) {
     }
   });
 
-  // 等待字体就绪（最多 1.2s 超时，绝不被外部字体阻塞）
   const fontPromise = document.fonts ? document.fonts.ready : Promise.resolve();
-  Promise.race([fontPromise, new Promise((r) => setTimeout(r, 1200))]).then(stepDone);
+  Promise.race([fontPromise, new Promise((r) => setTimeout(r, 1100))]).then(stepDone);
 
-  // 后台静默拉取 60fps 宣传片到内存 Blob，用户点播放 0 秒起播、全程 0 缓冲
-  if (SHIZHI_CONFIG.promoVideo.src && window.fetch && location.protocol.startsWith('http')) {
-    fetch(SHIZHI_CONFIG.promoVideo.src)
-      .then((res) => (res.ok ? res.blob() : null))
-      .then((blob) => {
-        if (blob && typeof onVideoCached === 'function') {
-          onVideoCached(URL.createObjectURL(blob));
-        }
-      })
-      .catch(() => {});
-  }
-
-  // 最多 2.4 秒硬上限自动揭幕，绝不让访客干等
-  setTimeout(finish, 2400);
+  setTimeout(finish, 2000);
 }
 
 /* ==========================================================================
@@ -281,6 +266,7 @@ function initCinema() {
   const player = document.getElementById('cinemaPlayer');
   const video = document.getElementById('promoVideo');
   const fallback = document.getElementById('cinemaFallback');
+  const buffering = document.getElementById('cinemaBuffering');
   const bigBtn = document.getElementById('cinemaPlayBig');
   const playBtn = document.getElementById('ctrlPlayPause');
   const muteBtn = document.getElementById('ctrlMute');
@@ -289,7 +275,7 @@ function initCinema() {
   const timeEl = document.getElementById('ctrlTime');
   const heroWatchBtn = document.getElementById('heroWatchBtn');
 
-  if (!player || !video) return { attachBlob: () => {} };
+  if (!player || !video) return;
 
   if (SHIZHI_CONFIG.promoVideo.poster) video.poster = SHIZHI_CONFIG.promoVideo.poster;
   if (SHIZHI_CONFIG.promoVideo.src) video.src = SHIZHI_CONFIG.promoVideo.src;
@@ -298,11 +284,21 @@ function initCinema() {
   function showFallback() {
     if (fallback) fallback.hidden = false;
     if (bigBtn) bigBtn.hidden = true;
+    if (buffering) buffering.hidden = true;
     const ctrls = document.getElementById('cinemaControls');
     if (ctrls) ctrls.hidden = true;
   }
 
   video.addEventListener('error', showFallback);
+  video.addEventListener('waiting', () => {
+    if (buffering && !video.paused) buffering.hidden = false;
+  });
+  video.addEventListener('playing', () => {
+    if (buffering) buffering.hidden = true;
+  });
+  video.addEventListener('canplay', () => {
+    if (buffering) buffering.hidden = true;
+  });
   video.addEventListener('loadedmetadata', () => {
     if (timeEl) timeEl.textContent = `00:00 / ${formatTime(video.duration)}`;
   });
@@ -311,9 +307,18 @@ function initCinema() {
     if (scrubber) scrubber.value = String(Math.round((video.currentTime / video.duration) * 1000));
     if (timeEl) timeEl.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
   });
-  video.addEventListener('play', () => { player.dataset.state = 'playing'; });
-  video.addEventListener('pause', () => { player.dataset.state = 'paused'; });
-  video.addEventListener('ended', () => { player.dataset.state = 'idle'; });
+  video.addEventListener('play', () => {
+    player.dataset.state = 'playing';
+    if (video.readyState < 3 && buffering) buffering.hidden = false;
+  });
+  video.addEventListener('pause', () => {
+    player.dataset.state = 'paused';
+    if (buffering) buffering.hidden = true;
+  });
+  video.addEventListener('ended', () => {
+    player.dataset.state = 'idle';
+    if (buffering) buffering.hidden = true;
+  });
 
   function togglePlay() {
     if (fallback && !fallback.hidden) return;
@@ -342,16 +347,6 @@ function initCinema() {
       if (fallback && fallback.hidden && video.paused) video.play().catch(() => {});
     }, 600);
   });
-
-  return {
-    attachBlob(blobUrl) {
-      // 仅在尚未开始播放时无缝切为内存 Blob，保证 0 秒起播、全程 0 缓冲
-      if (video.paused && video.currentTime === 0) {
-        video.src = blobUrl;
-        video.load();
-      }
-    }
-  };
 }
 
 /* ==========================================================================
@@ -545,8 +540,8 @@ function initDownload() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  const cinema = initCinema();
-  runPreloader((blobUrl) => cinema.attachBlob(blobUrl));
+  runPreloader();
+  initCinema();
   initNav();
   initAiStudio();
   initLightbox();

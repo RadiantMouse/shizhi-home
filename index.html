@@ -225,7 +225,12 @@
 
         <div class="cinema-player" id="cinemaPlayer" data-state="idle">
           <div class="cinema-stage">
-            <video id="promoVideo" class="cinema-video" playsinline preload="none" poster="assets/quiz_cockpit_2x.webp" aria-label="拾知产品宣传片"></video>
+            <video id="promoVideo" class="cinema-video" playsinline preload="auto" poster="assets/quiz_cockpit_2x.webp" aria-label="拾知产品宣传片"></video>
+
+            <div class="cinema-buffering" id="cinemaBuffering" hidden aria-live="polite">
+              <span class="buffer-spinner" aria-hidden="true"></span>
+              <span>正在缓冲 60fps 宣传片…</span>
+            </div>
 
             <div class="cinema-fallback" id="cinemaFallback" hidden>
               <img src="assets/quiz_cockpit_2x.webp" alt="拾知宣传片待映封面" class="cinema-fallback-img">
