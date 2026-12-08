@@ -49,13 +49,14 @@
       <div class="nav-links" id="navLinks">
         <a href="#cinema" data-nav="cinema">宣传片</a>
         <a href="#memory" data-nav="memory">记忆库</a>
-        <a href="#ai-craft" data-nav="ai-craft">AI 伴学</a>
+        <a href="#custom-types" data-nav="custom-types">多元题型</a>
+        <a href="#ai-companion" data-nav="ai-companion">AI 伴学</a>
+        <a href="#slash-ritual" data-nav="slash-ritual">一刀斩</a>
         <a href="#panorama" data-nav="panorama">工作台</a>
-        <a href="#pillars" data-nav="pillars">理念</a>
       </div>
 
       <div class="nav-actions">
-        <a class="nav-link-quiet" href="#ai-craft">交互体验</a>
+        <a class="nav-link-quiet" href="#custom-types">交互体验</a>
         <a class="pill-btn pill-dark pill-sm" href="#download">下载拾知</a>
         <button class="nav-menu-btn" id="mobileMenuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobileDrawer">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -69,10 +70,10 @@
     <div class="mobile-drawer" id="mobileDrawer" hidden>
       <a href="#cinema">宣传片</a>
       <a href="#memory">记忆库</a>
-      <a href="#ai-craft">AI 伴学</a>
+      <a href="#custom-types">多元题型</a>
+      <a href="#ai-companion">AI 伴学</a>
+      <a href="#slash-ritual">一刀斩</a>
       <a href="#panorama">工作台</a>
-      <a href="#pillars">理念</a>
-      <a href="#ai-craft">交互体验</a>
       <a class="pill-btn pill-dark" href="#download">下载拾知</a>
     </div>
   </header>
@@ -145,7 +146,7 @@
     <!-- ================================================================
          第二幕 · 透明呼吸宣言带（透出底层流动网格 + 混排大字字幕特效 + 5 枚动态图标）
          ================================================================ -->
-    <section class="cream-band statement-band">
+    <section class="cream-band statement-band" id="pillars-hub">
       <div class="statement-inner">
         <h2 class="statement-title" data-subtitle-reveal>
           拾知不只是刷题工具，<br>
@@ -153,7 +154,7 @@
         </h2>
 
         <div class="pillar-icons" data-stagger-group>
-          <a class="pillar-icon-item" href="#memory" data-stagger-item data-pillar-action="memory">
+          <a class="pillar-icon-item" href="#memory" data-stagger-item data-pillar-target="memory">
             <span class="icon-disc disc-blue">
               <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 8.5C6 6.8 7.3 5.5 9 5.5h14c1.7 0 3 1.3 3 3v15c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3v-15Z" />
@@ -163,7 +164,7 @@
             <span>个人记忆库</span>
           </a>
 
-          <a class="pillar-icon-item" href="#ai-craft" data-stagger-item data-pillar-action="types">
+          <a class="pillar-icon-item" href="#custom-types" data-stagger-item data-pillar-target="custom-types">
             <span class="icon-disc disc-amber">
               <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="5.5" y="6" width="9" height="9" rx="2.5" />
@@ -175,7 +176,7 @@
             <span>自创多元题型</span>
           </a>
 
-          <a class="pillar-icon-item" href="#ai-craft" data-stagger-item data-pillar-action="ai">
+          <a class="pillar-icon-item" href="#ai-companion" data-stagger-item data-pillar-target="ai-companion">
             <span class="icon-disc disc-sage">
               <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16 5.5v4M16 22.5v4M5.5 16h4M22.5 16h4" />
@@ -186,7 +187,7 @@
             <span>AI 伴学追问</span>
           </a>
 
-          <a class="pillar-icon-item" href="#ai-craft" data-stagger-item data-pillar-action="slash">
+          <a class="pillar-icon-item" href="#slash-ritual" data-stagger-item data-pillar-target="slash-ritual">
             <span class="icon-disc disc-coral">
               <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6.5 24.5 25.5 7.5" />
@@ -197,7 +198,7 @@
             <span>Z 键一刀斩</span>
           </a>
 
-          <a class="pillar-icon-item" href="#panorama" data-stagger-item data-pillar-action="radar">
+          <a class="pillar-icon-item" href="#panorama" data-stagger-item data-pillar-target="panorama">
             <span class="icon-disc disc-indigo">
               <svg width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="16" cy="16" r="10.5" />
@@ -304,7 +305,7 @@
               </div>
             </div>
 
-            <a class="pill-btn pill-dark" href="#ai-craft">亲手试一道自创题 →</a>
+            <a class="pill-btn pill-dark" href="#custom-types">亲手试一道自创题 →</a>
           </div>
         </div>
       </div>
@@ -322,9 +323,9 @@
     </section>
 
     <!-- ================================================================
-         第五幕 · 极光薄荷×暖杏撞色拼贴画布（AI 伴学与 Z 键一刀斩互动工坊）
+         第五幕 · 自创多元题型专属画布（拒绝机械选择题：填空 / 费曼简答 / 写作病灶）
          ================================================================ -->
-    <section class="canvas-shell" id="ai-craft">
+    <section class="canvas-shell" id="custom-types">
       <div class="story-card collage-ai-studio">
         <div class="studio-mesh-bg" aria-hidden="true"></div>
         <div class="studio-diagonal-grid" aria-hidden="true"></div>
@@ -333,10 +334,10 @@
           <div class="studio-intro">
             <div class="studio-intro-copy">
               <h2 class="story-serif-h2" data-subtitle-reveal>
-                拒绝无意义选择题，<br>让 <em class="latin-display-sm">AI</em> <span class="hand-highlight">真正参与</span>你的学习。
+                拒绝无意义选择题，<br>用<span class="hand-highlight">自创多元题型</span>真正动脑。
               </h2>
               <p class="story-body" data-subtitle-blur>
-                自创记忆库填空、费曼概念简答、四级写作病灶等多元题型，告别「蒙对 ABCD 就翻篇」。答错当下 AI 结合你的历史错因步步追问——真正吃透那一刻，按下 <kbd>Z</kbd> 键干脆「一刀斩」。
+                告别「蒙对 ABCD 就翻篇」的假掌握。拾知根据你的笔记和错因，自动衍生记忆库填空、费曼概念简答、四级写作病灶等多元题型——现在就可以切换体验。
               </p>
             </div>
 
@@ -347,49 +348,162 @@
             </div>
           </div>
 
-          <div class="studio-deck" data-parallax="-14">
-            <div class="slash-stage" id="slashStage">
-              <div class="slash-beam" aria-hidden="true"></div>
-
-              <article class="craft-ui-card" id="demoCard">
-                <div class="ui-card-meta">
-                  <span class="ui-chip" id="demoSourceTag">来自你的记忆库 · L-084 课堂听记</span>
-                  <span class="ui-chip ui-chip-warm" id="demoTypeTag">记忆库填空</span>
-                </div>
-
-                <h3 class="ui-question" id="demoQuestion"></h3>
-                <p class="ui-note" id="demoContext"></p>
-
-                <label class="ui-label" for="demoAnswerInput">写下你的思考，或直接点下方体验 AI 追问</label>
-                <textarea class="ui-textarea" id="demoAnswerInput" rows="3"></textarea>
-
-                <div class="ui-actions">
-                  <button class="pill-btn pill-dark pill-sm" id="askAiBtn" type="button">提交并请 AI 追问</button>
-                  <button class="pill-btn pill-outline-warm pill-sm" id="slashBtn" type="button">吃透了 · 按 <kbd>Z</kbd> 一刀斩</button>
-                </div>
-              </article>
-
-              <div class="slashed-layer" id="slashedOverlay" hidden>
-                <div class="slash-half slash-half-top" aria-hidden="true"></div>
-                <div class="slash-half slash-half-bottom" aria-hidden="true"></div>
-                <div class="slashed-content">
-                  <div class="chop-seal" aria-label="已斩">斩</div>
-                  <p class="slashed-title">已彻底吃透，本轮不再打扰</p>
-                  <p class="slashed-sub">知识点已归档至记忆库，随时可一键撤销复盘。</p>
-                  <button class="pill-btn pill-frosted pill-sm" id="restoreSlashBtn" type="button">复原这道题再试一次</button>
-                </div>
+          <div class="studio-deck">
+            <article class="craft-ui-card" id="demoCard">
+              <div class="ui-card-meta">
+                <span class="ui-chip" id="demoSourceTag">来自你的记忆库 · L-084 课堂听记</span>
+                <span class="ui-chip ui-chip-warm" id="demoTypeTag">记忆库填空</span>
               </div>
-            </div>
+
+              <h3 class="ui-question" id="demoQuestion"></h3>
+              <p class="ui-note" id="demoContext"></p>
+
+              <label class="ui-label" for="demoAnswerInput">写下你的思考（体验 AI 实时批改诊断）</label>
+              <textarea class="ui-textarea" id="demoAnswerInput" rows="3"></textarea>
+
+              <div class="ui-actions">
+                <button class="pill-btn pill-dark pill-sm" id="askAiBtn" type="button">提交并查看 AI 精批</button>
+                <a class="pill-btn pill-white pill-sm" href="#ai-companion">深入看 AI 如何伴学追问 ↓</a>
+              </div>
+            </article>
 
             <aside class="craft-ui-card ai-card" aria-live="polite">
               <div class="ai-head">
                 <span class="ai-status-dot" aria-hidden="true"></span>
-                <span class="ai-head-title">AI 伴学诊断</span>
+                <span class="ai-head-title">实时批改预览</span>
                 <span class="ai-head-state" id="aiStatus">等待作答</span>
               </div>
               <div class="ai-memory-bar" id="aiMemoryHint"></div>
               <div class="ai-feed" id="aiThread"></div>
             </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第六幕 · AI 伴学追问专属独立大板块（重点展现：真正让 AI 参与你的学习）
+         ================================================================ -->
+    <section class="canvas-shell" id="ai-companion">
+      <div class="story-card collage-companion">
+        <div class="companion-mesh" aria-hidden="true"></div>
+        <div class="companion-grid-lines" aria-hidden="true"></div>
+
+        <div class="companion-top">
+          <div class="companion-head">
+            <h2 class="story-serif-h2 story-serif-light" data-subtitle-reveal>
+              不是冷冰冰的红叉，<br>让 <em class="latin-display-light">AI</em> <span class="hand-light">真正参与</span>你的学习。
+            </h2>
+            <p class="companion-lead" data-subtitle-blur>
+              多数软件答错只甩给你一段千篇一律的解析。拾知在答错当下展开三栏工作台：调出你的历史错因档案、陪你苏格拉底式步步追问，直到你亲口把逻辑讲顺，再把新悟写回记忆库。
+            </p>
+          </div>
+
+          <!-- 3 步交互式 AI 伴学流程切换 -->
+          <div class="companion-steps" role="tablist" aria-label="AI 伴学三步闭环">
+            <button class="comp-step is-active" type="button" role="tab" aria-selected="true" data-comp-step="0">
+              <span class="comp-step-num">01</span>
+              <div>
+                <strong>先调记忆档案</strong>
+                <span>识别你上次卡在哪，不重复讲废话</span>
+              </div>
+            </button>
+            <button class="comp-step" type="button" role="tab" aria-selected="false" data-comp-step="1">
+              <span class="comp-step-num">02</span>
+              <div>
+                <strong>苏格拉底式追问</strong>
+                <span>不直接剧透答案，反问逼出真理解</span>
+              </div>
+            </button>
+            <button class="comp-step" type="button" role="tab" aria-selected="false" data-comp-step="2">
+              <span class="comp-step-num">03</span>
+              <div>
+                <strong>沉淀新笔记入库</strong>
+                <span>把聊透的顿悟自动归档，下次不再错</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="companion-stage">
+          <!-- 左：AI 伴学对话流动态演示窗 -->
+          <div class="companion-chat-card">
+            <div class="comp-chat-bar">
+              <span class="comp-dot"></span>
+              <span id="compStageTitle">STEP 01 · 联动历史错因档案</span>
+              <span class="comp-chip">流式伴学引擎</span>
+            </div>
+            <div class="comp-chat-body" id="compChatBody"></div>
+          </div>
+
+          <!-- 右：真实软件三栏界面 + 作文精批重叠实机展示 -->
+          <div class="companion-visual-stack">
+            <button class="comp-shot-main" type="button" data-lightbox-src="assets/quiz_three_2x.webp" data-lightbox-title="拾知三栏深度复盘：左题面 · 中手写笔记 · 右 AI 实时追问">
+              <img src="assets/quiz_three_2x.webp" alt="拾知答错三栏 AI 伴学追问实机界面" width="1600" height="900" loading="lazy">
+            </button>
+            <button class="comp-shot-sub" type="button" data-lightbox-src="assets/cet4_detail_2x.webp" data-lightbox-title="AI 写作病灶逐句精批与自动入错题库">
+              <img src="assets/cet4_detail_2x.webp" alt="拾知 AI 作文病灶精批界面" width="1600" height="900" loading="lazy">
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第七幕 · Z 键一刀斩专属仪式感独立板块（彻底吃透 · 干脆清零）
+         ================================================================ -->
+    <section class="canvas-shell" id="slash-ritual">
+      <div class="story-card collage-slash">
+        <div class="slash-bg-wash" aria-hidden="true"></div>
+
+        <div class="slash-ritual-grid">
+          <div class="slash-copy">
+            <h2 class="story-serif-h2" data-subtitle-reveal>
+              彻底吃透那一刻，<br>按下 <kbd>Z</kbd> 键<span class="hand-orange">一刀斩</span>。
+            </h2>
+            <p class="story-body" data-subtitle-blur>
+              真正消耗精力的，是已经滚瓜烂熟的旧题还在队列里反复打扰。当你确定自己彻底啃下了这道错题，只需按下键盘 <kbd>Z</kbd> 键，刀光落定，本轮立刻清零——万一误斩，随时一键撤销。
+            </p>
+
+            <div class="slash-stats-row">
+              <div class="slash-stat-pill">
+                <strong id="slashCountVal">0</strong>
+                <span>你刚斩落的体验题</span>
+              </div>
+              <button class="pill-btn pill-white pill-sm" id="slashNextBtn" type="button">换一道题继续斩</button>
+            </div>
+          </div>
+
+          <div class="slash-stage" id="slashStage">
+            <div class="slash-beam" aria-hidden="true"></div>
+
+            <article class="craft-ui-card slash-demo-card" id="slashDemoCard">
+              <div class="ui-card-meta">
+                <span class="ui-chip" id="slashTag">高数错题 · M-007</span>
+                <span class="ui-chip ui-chip-warm">已连续答对 2 次 · 可斩</span>
+              </div>
+              <h3 class="ui-question" id="slashQuestion"></h3>
+              <p class="ui-note" id="slashNote"></p>
+
+              <div class="ui-actions slash-card-footer">
+                <span class="slash-key-hint">试试直接按键盘 <kbd>Z</kbd> 键，或点右侧按钮</span>
+                <button class="pill-btn pill-outline-warm pill-lg" id="slashBtn" type="button">彻底吃透 · 按 <kbd>Z</kbd> 一刀斩</button>
+              </div>
+            </article>
+
+            <div class="slashed-layer" id="slashedOverlay" hidden>
+              <div class="slash-half slash-half-top" aria-hidden="true"></div>
+              <div class="slash-half slash-half-bottom" aria-hidden="true"></div>
+              <div class="slashed-content">
+                <div class="chop-seal" aria-label="已斩">斩</div>
+                <p class="slashed-title">已彻底吃透，本轮不再打扰</p>
+                <p class="slashed-sub">知识点已归档至记忆库，随时可一键撤销复盘。</p>
+                <div class="slashed-btns">
+                  <button class="pill-btn pill-frosted pill-sm" id="restoreSlashBtn" type="button">撤销误斩</button>
+                  <button class="pill-btn pill-white pill-sm" id="slashAnotherBtn" type="button">再来一道继续斩</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -563,7 +677,7 @@
           </div>
 
           <div class="cta-buttons">
-            <a class="pill-btn pill-white pill-lg" href="#ai-craft">先体验交互工坊</a>
+            <a class="pill-btn pill-white pill-lg" href="#custom-types">先体验交互工坊</a>
             <button class="pill-btn pill-dark pill-lg" id="downloadMainBtn" type="button">
               <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M10 3v10" />
@@ -602,7 +716,9 @@
             <a href="#hero">首页序幕</a>
             <a href="#cinema">产品宣传片</a>
             <a href="#memory">个人记忆库</a>
-            <a href="#ai-craft">AI 伴学与一刀斩</a>
+            <a href="#custom-types">自创多元题型</a>
+            <a href="#ai-companion">AI 伴学追问</a>
+            <a href="#slash-ritual">Z 键一刀斩</a>
           </div>
           <div class="footer-col">
             <strong>工作台</strong>
@@ -614,7 +730,7 @@
           <div class="footer-col">
             <strong>开始使用</strong>
             <a href="#download">下载 Windows 版</a>
-            <a href="#ai-craft">交互工坊试玩</a>
+            <a href="#custom-types">交互工坊试玩</a>
           </div>
         </div>
       </div>
@@ -644,6 +760,31 @@
       </div>
     </div>
   </div>
+
+  <!-- 底部悬浮智能返回 & 5 功能一键快切胶囊（点击快捷图标跳转后浮现，免去手动狂滑返回） -->
+  <aside class="quick-return-dock" id="quickReturnDock" hidden aria-label="快捷返回与板块切换">
+    <button class="dock-back-btn" id="dockBackBtn" type="button">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 16V4" />
+        <polyline points="5,9 10,4 15,9" />
+      </svg>
+      <span>返回刚才位置</span>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="dock-pills" id="dockPills">
+      <button class="dock-pill" type="button" data-dock-target="memory">记忆库</button>
+      <button class="dock-pill" type="button" data-dock-target="custom-types">多元题型</button>
+      <button class="dock-pill" type="button" data-dock-target="ai-companion">AI 伴学</button>
+      <button class="dock-pill" type="button" data-dock-target="slash-ritual">一刀斩</button>
+      <button class="dock-pill" type="button" data-dock-target="panorama">全景雷达</button>
+    </div>
+    <button class="dock-close-btn" id="dockCloseBtn" type="button" aria-label="收起快捷栏">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="5" y1="5" x2="15" y2="15" />
+        <line x1="15" y1="5" x2="5" y2="15" />
+      </svg>
+    </button>
+  </aside>
 
   <!-- 零外部 CDN 阻塞：纯原生 60fps 交互与动效引擎 -->
   <script src="app.js" defer></script>

@@ -298,13 +298,82 @@ function initCinema() {
   });
 }
 
+const COMPANION_STEPS = [
+  {
+    title: 'STEP 01 · 联动历史错因档案',
+    messages: [
+      {
+        role: 'MEMORY LOG // 你的记忆库记录',
+        type: 'user',
+        text: '你刚刚在 HTTP 题中把 302 选成了「永久重定向并保留 POST」。系统立刻检索到你 11 月 28 日的旧记录 PRO-001，发现同一易混点已出现第 2 次。'
+      },
+      {
+        role: 'AI COMPANION // 精准切入',
+        type: 'ai',
+        text: '我不从头背 HTTP 定义了——你已经清楚 301 和 302 都能跳转，真正反复卡壳的只有一点：「谁会被浏览器缓存」以及「POST 请求会不会被悄悄改成 GET」。'
+      }
+    ]
+  },
+  {
+    title: 'STEP 02 · 苏格拉底式反问',
+    messages: [
+      {
+        role: 'AI COMPANION // 引导追问',
+        type: 'ai',
+        text: '先别看答案：假设你刚给一个表单接口提交了 POST 请求，服务器返回 307 而不是 302——你觉得浏览器接下来发第二次请求时，还会自作主张把它改成 GET 吗？'
+      },
+      {
+        role: 'YOUR THOUGHT // 你的思考',
+        type: 'user',
+        text: '307 就是专门为了修补 302 的历史遗留问题，所以必须严格保留原来的 POST 方法！'
+      },
+      {
+        role: 'AI COMPANION // 确认内化',
+        type: 'ai',
+        text: '完全打通了！顺着这根线你就一辈子不会混：301/302 是老一代可能改方法，308/307 是新一代严格保方法。'
+      }
+    ]
+  },
+  {
+    title: 'STEP 03 · 自动提炼新笔记回写记忆库',
+    messages: [
+      {
+        role: 'NOTE SYNC // 已自动写入三栏笔记',
+        type: 'note',
+        text: '【一句话区分】301/308 永久（会缓存），302/307 临时；末尾是 7/8 的新一代状态码绝不改请求方法。'
+      },
+      {
+        role: 'AI COMPANION // 下轮安排',
+        type: 'ai',
+        text: '这条新理解已经同步给所有同源错题副本。3 天后的每日门禁里，我会出一道反转场景填空题帮你验收。'
+      }
+    ]
+  }
+];
+
+const SLASH_DECK = [
+  {
+    tag: '高数错题 · M-007',
+    q: '为什么 y = |x| 在 x = 0 处连续却不可导？而 y = x^(1/3) 光滑无尖角为何同样不可导？',
+    note: '你已经通过 AI 追问彻底讲清了「左右导数不等」与「垂直切线斜率无穷大」两种不可导几何本质。'
+  },
+  {
+    tag: '四级写作病灶 · ES-006',
+    q: '将口语化病句 "With the fast develop of AI, more and more students..." 升级为高分学术书面表达。',
+    note: '已连续两次精准写出 rapid development 与 an increasing number of，并掌握拓展结果状语。'
+  },
+  {
+    tag: '计算机网络 · PRO-001',
+    q: '区分 HTTP 301 / 302 / 307 / 308 在缓存行为与 POST 请求方法保持上的本质差异。',
+    note: '历史易混点已彻底理顺，新笔记已归档至你的个人记忆库。'
+  }
+];
+
 /* ==========================================================================
-   5. AI 伴学追问 & 一刀斩互动工坊
+   5. 自创多元题型交互工坊（仅专注多元题型与 AI 精批）
    ========================================================================== */
 function initAiStudio() {
   const tabs = document.querySelectorAll('.mode-pill');
-  const stage = document.getElementById('slashStage');
-  const overlay = document.getElementById('slashedOverlay');
   const sourceTag = document.getElementById('demoSourceTag');
   const typeTag = document.getElementById('demoTypeTag');
   const qEl = document.getElementById('demoQuestion');
@@ -314,10 +383,8 @@ function initAiStudio() {
   const feed = document.getElementById('aiThread');
   const status = document.getElementById('aiStatus');
   const askBtn = document.getElementById('askAiBtn');
-  const slashBtn = document.getElementById('slashBtn');
-  const restoreBtn = document.getElementById('restoreSlashBtn');
 
-  if (!stage || !qEl) return;
+  if (!qEl) return null;
 
   let current = 'blank';
   let timer = null;
@@ -328,14 +395,9 @@ function initAiStudio() {
       timer = null;
     }
   }
-  function restore() {
-    stage.classList.remove('is-slashing', 'is-slashed');
-    if (overlay) overlay.hidden = true;
-  }
 
   function load(key) {
     stopStream();
-    restore();
     current = key;
     const item = DEMO_CASES[key];
     if (!item) return;
@@ -353,7 +415,7 @@ function initAiStudio() {
     input.value = item.defaultInput;
     hint.textContent = item.memoryHint;
     status.textContent = '等待作答';
-    feed.innerHTML = '<div class="ai-bubble"><span class="ai-bubble-label">READY // 等待你的思考</span><p style="margin:0">拾知不会在你刚看到题时就剧透答案。点击左侧「提交并请 AI 追问」，体验 AI 如何结合历史错因步步引导你真正想明白。</p></div>';
+    feed.innerHTML = '<div class="ai-bubble"><span class="ai-bubble-label">READY // 等待你的思考</span><p style="margin:0">拾知不会在你刚看到题时就剧透答案。点击左侧「提交并查看 AI 精批」，体验 AI 如何结合历史错因给出针对性反馈。</p></div>';
   }
 
   function streamAi() {
@@ -367,7 +429,7 @@ function initAiStudio() {
 
     function nextBubble() {
       if (i >= item.aiSteps.length) {
-        status.textContent = '诊断完成 · 可按 Z 斩题';
+        status.textContent = '精批完成';
         return;
       }
       const step = item.aiSteps[i];
@@ -398,21 +460,108 @@ function initAiStudio() {
     timer = setTimeout(nextBubble, 160);
   }
 
+  tabs.forEach((btn) => btn.addEventListener('click', () => load(btn.dataset.case)));
+  askBtn?.addEventListener('click', streamAi);
+
+  load('blank');
+  return { load, streamAi };
+}
+
+/* ==========================================================================
+   5.2 AI 伴学追问专属独立板块（三步闭环交互演示）
+   ========================================================================== */
+function initAiCompanion() {
+  const stepBtns = document.querySelectorAll('[data-comp-step]');
+  const titleEl = document.getElementById('compStageTitle');
+  const bodyEl = document.getElementById('compChatBody');
+  if (!stepBtns.length || !bodyEl) return;
+
+  function renderStep(idx) {
+    const data = COMPANION_STEPS[idx];
+    if (!data) return;
+
+    stepBtns.forEach((btn) => {
+      const active = Number(btn.dataset.compStep) === idx;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    if (titleEl) titleEl.textContent = data.title;
+    bodyEl.innerHTML = '';
+
+    data.messages.forEach((m) => {
+      const box = document.createElement('div');
+      box.className = `comp-bubble comp-bubble-${m.type}`;
+      const role = document.createElement('span');
+      role.className = 'comp-bubble-role';
+      role.textContent = m.role;
+      const p = document.createElement('p');
+      p.style.margin = '0';
+      p.textContent = m.text;
+      box.appendChild(role);
+      box.appendChild(p);
+      bodyEl.appendChild(box);
+    });
+  }
+
+  stepBtns.forEach((btn) => {
+    btn.addEventListener('click', () => renderStep(Number(btn.dataset.compStep)));
+  });
+
+  renderStep(0);
+}
+
+/* ==========================================================================
+   5.4 Z 键一刀斩专属独立体验台（支持连续切题 + 键盘 Z 键斩题 + 撤销误斩）
+   ========================================================================== */
+function initSlashRitual() {
+  const stage = document.getElementById('slashStage');
+  const overlay = document.getElementById('slashedOverlay');
+  const tagEl = document.getElementById('slashTag');
+  const qEl = document.getElementById('slashQuestion');
+  const noteEl = document.getElementById('slashNote');
+  const countEl = document.getElementById('slashCountVal');
+  const slashBtn = document.getElementById('slashBtn');
+  const restoreBtn = document.getElementById('restoreSlashBtn');
+  const nextBtn = document.getElementById('slashNextBtn');
+  const anotherBtn = document.getElementById('slashAnotherBtn');
+
+  if (!stage || !qEl) return;
+
+  let idx = 0;
+  let count = 0;
+
+  function loadSlashCard(i) {
+    idx = (i + SLASH_DECK.length) % SLASH_DECK.length;
+    const item = SLASH_DECK[idx];
+    stage.classList.remove('is-slashing', 'is-slashed');
+    if (overlay) overlay.hidden = true;
+    if (tagEl) tagEl.textContent = item.tag;
+    qEl.textContent = item.q;
+    if (noteEl) noteEl.textContent = item.note;
+  }
+
   function slash() {
     if (stage.classList.contains('is-slashed')) return;
     stage.classList.add('is-slashing');
     setTimeout(() => {
       stage.classList.add('is-slashed');
       if (overlay) overlay.hidden = false;
-      status.textContent = '本轮已斩';
+      count += 1;
+      if (countEl) countEl.textContent = String(count);
     }, 220);
     setTimeout(() => stage.classList.remove('is-slashing'), 480);
   }
 
-  tabs.forEach((btn) => btn.addEventListener('click', () => load(btn.dataset.case)));
-  askBtn?.addEventListener('click', streamAi);
+  function restore() {
+    stage.classList.remove('is-slashing', 'is-slashed');
+    if (overlay) overlay.hidden = true;
+  }
+
   slashBtn?.addEventListener('click', slash);
   restoreBtn?.addEventListener('click', restore);
+  nextBtn?.addEventListener('click', () => loadSlashCard(idx + 1));
+  anotherBtn?.addEventListener('click', () => loadSlashCard(idx + 1));
 
   document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() !== 'z' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -421,35 +570,100 @@ function initAiStudio() {
     const rect = stage.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.9 && rect.bottom > window.innerHeight * 0.1) {
       e.preventDefault();
-      if (stage.classList.contains('is-slashed')) restore();
+      if (stage.classList.contains('is-slashed')) loadSlashCard(idx + 1);
       else slash();
     }
   });
 
-  load('blank');
-
-  return { load, streamAi, slash, restore };
+  loadSlashCard(0);
 }
 
 /* ==========================================================================
-   5.5 核心宣言 5 枚快捷图标联动（点击丝滑跳达并自动触发对应高光演示）
+   5.6 底部悬浮「智能返回刚才位置 + 5 功能一键快切胶囊 Dock」
    ========================================================================== */
-function initPillarShortcuts(studio) {
-  document.querySelectorAll('[data-pillar-action]').forEach((item) => {
-    item.addEventListener('click', () => {
-      const action = item.dataset.pillarAction;
-      if (!studio) return;
-      if (action === 'types') {
-        studio.load('feynman');
-      } else if (action === 'ai') {
-        studio.load('blank');
-        setTimeout(() => studio.streamAi(), 520);
-      } else if (action === 'slash') {
-        studio.load('essay');
-        setTimeout(() => studio.slash(), 680);
-      }
+function initQuickReturnDock() {
+  const dock = document.getElementById('quickReturnDock');
+  const backBtn = document.getElementById('dockBackBtn');
+  const closeBtn = document.getElementById('dockCloseBtn');
+  const dockPills = Array.from(document.querySelectorAll('[data-dock-target]'));
+  const hub = document.getElementById('pillars-hub');
+  if (!dock || !hub) return;
+
+  let savedScrollY = null;
+  let manuallyClosed = false;
+
+  function highlightDock(targetId) {
+    dockPills.forEach((b) => b.classList.toggle('is-active', b.dataset.dockTarget === targetId));
+  }
+
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 82;
+    window.scrollTo({ top, behavior: 'smooth' });
+    highlightDock(id);
+  }
+
+  // 点击 5 枚大图标：记住当前出发位置、丝滑跳转、立刻亮出底部智能返回与快切胶囊
+  document.querySelectorAll('[data-pillar-target]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = anchor.dataset.pillarTarget;
+      savedScrollY = window.scrollY;
+      manuallyClosed = false;
+      dock.hidden = false;
+      scrollToSection(targetId);
     });
   });
+
+  // 在底部胶囊里直接一键切换其余 4 个功能板块（不用先滑回去再点！）
+  dockPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      scrollToSection(btn.dataset.dockTarget);
+    });
+  });
+
+  // 一键回到刚才点击图标时的精确位置
+  backBtn?.addEventListener('click', () => {
+    const targetTop = savedScrollY !== null
+      ? savedScrollY
+      : hub.getBoundingClientRect().top + window.scrollY - 88;
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    dock.hidden = true;
+    savedScrollY = null;
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    dock.hidden = true;
+    manuallyClosed = true;
+  });
+
+  // 滚动时同步高亮当前板块；如果用户自己滚回了 5 图标总览区，自动优雅收起底部胶囊
+  const trackedIds = ['memory', 'custom-types', 'ai-companion', 'slash-ritual', 'panorama'];
+  const secIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          highlightDock(entry.target.id);
+        }
+      });
+    },
+    { rootMargin: '-30% 0px -55% 0px' }
+  );
+  trackedIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) secIO.observe(el);
+  });
+
+  const hubIO = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting && !dock.hidden && !manuallyClosed) {
+        dock.hidden = true;
+      }
+    },
+    { threshold: 0.45 }
+  );
+  hubIO.observe(hub);
 }
 
 /* ==========================================================================
@@ -515,8 +729,10 @@ window.addEventListener('DOMContentLoaded', () => {
   runPreloader();
   initCinema();
   initNav();
-  const studio = initAiStudio();
-  initPillarShortcuts(studio);
+  initAiStudio();
+  initAiCompanion();
+  initSlashRitual();
+  initQuickReturnDock();
   initLightbox();
   initDownload();
   initLightweightMotion();

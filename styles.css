@@ -1339,6 +1339,433 @@ kbd {
 .ai-bubble-followup .ai-bubble-label { color: #B4480B; }
 
 /* ==========================================================================
+   第六幕 · AI 伴学追问专属大板块（深海青蓝 × 暖橙极光双材质碰撞）
+   ========================================================================== */
+.collage-companion {
+  background: linear-gradient(142deg, #07192E 0%, #0D2644 48%, #182334 100%);
+  color: var(--light-text);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 72px rgba(7, 20, 40, 0.24);
+}
+.companion-mesh {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(56, 152, 248, 0.26), transparent 46%),
+    radial-gradient(circle at 88% 82%, rgba(255, 134, 58, 0.24), transparent 48%);
+}
+.companion-grid-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+.collage-companion > *:not(.companion-mesh):not(.companion-grid-lines) {
+  position: relative;
+  z-index: 2;
+}
+
+.story-serif-light {
+  color: var(--light-text);
+}
+.latin-display-light {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-weight: 600;
+  color: #9BC5FF;
+}
+.companion-lead {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 15.5px;
+  line-height: 1.82;
+  color: var(--light-sub);
+}
+
+.companion-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 32px 48px;
+  align-items: start;
+  margin-bottom: 36px;
+}
+.companion-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.comp-step {
+  width: 100%;
+  text-align: left;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--light-text);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.22s var(--ease-craft);
+}
+.comp-step:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(4px);
+}
+.comp-step.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 166, 98, 0.6);
+}
+.comp-step-num {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 600;
+  color: #FFB074;
+  min-width: 28px;
+}
+.comp-step strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.comp-step span {
+  display: block;
+  font-size: 13px;
+  color: var(--light-muted);
+}
+.comp-step.is-active span {
+  color: var(--light-sub);
+}
+
+.companion-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: 28px;
+  align-items: center;
+}
+.companion-chat-card {
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(10, 20, 36, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+}
+.comp-chat-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--light-sub);
+}
+.comp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FF9A52;
+}
+.comp-chip {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 154, 82, 0.16);
+  color: #FFB074;
+  font-size: 11.5px;
+}
+.comp-chat-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 250px;
+}
+.comp-bubble {
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.comp-bubble-user {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--light-text);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.comp-bubble-ai {
+  background: rgba(25, 77, 196, 0.24);
+  color: #EDF4FF;
+  border: 1px solid rgba(114, 168, 255, 0.32);
+}
+.comp-bubble-note {
+  background: rgba(255, 134, 58, 0.16);
+  color: #FFE7D4;
+  border: 1px solid rgba(255, 154, 82, 0.36);
+}
+.comp-bubble-role {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+.companion-visual-stack {
+  position: relative;
+  padding: 0 0 38px 0;
+}
+.comp-shot-main,
+.comp-shot-sub {
+  display: block;
+  padding: 6px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.42);
+  cursor: zoom-in;
+  transition: transform 0.35s var(--ease-craft);
+}
+.comp-shot-main {
+  width: 92%;
+}
+.comp-shot-main img,
+.comp-shot-sub img {
+  border-radius: 12px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.comp-shot-sub {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  transform: rotate(2.5deg);
+}
+.comp-shot-main:hover { transform: translateY(-4px); }
+.comp-shot-sub:hover { transform: rotate(0deg) translateY(-6px) scale(1.04); }
+
+/* ==========================================================================
+   第七幕 · Z 键一刀斩专属仪式感独立板块（暖橙纸面 × 刀光体验台）
+   ========================================================================== */
+.collage-slash {
+  background: linear-gradient(138deg, #FFF1E4 0%, #FAF5EC 50%, #E6EFFC 100%);
+}
+.slash-bg-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 86% 24%, rgba(255, 138, 62, 0.28), transparent 46%),
+    radial-gradient(circle at 14% 82%, rgba(25, 77, 196, 0.14), transparent 46%);
+}
+.collage-slash > *:not(.slash-bg-wash) {
+  position: relative;
+  z-index: 2;
+}
+.hand-orange {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 1.15em;
+  color: #C84B08;
+  padding: 0 4px;
+}
+
+.slash-ritual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 36px 52px;
+  align-items: center;
+}
+.slash-stats-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.slash-stat-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(232, 106, 31, 0.24);
+}
+.slash-stat-pill strong {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: #C84B08;
+  font-variant-numeric: tabular-nums;
+}
+.slash-stat-pill span {
+  font-size: 13.5px;
+  color: var(--ink-sub);
+}
+.slash-demo-card {
+  min-height: 330px;
+}
+.slash-card-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  align-items: center;
+}
+.slash-key-hint {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.slashed-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   底部悬浮「智能返回 & 5 功能一键快切胶囊 Dock」
+   ========================================================================== */
+.quick-return-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 1100;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 9px 7px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(17, 19, 23, 0.1);
+  box-shadow: 0 16px 40px rgba(17, 19, 23, 0.16);
+  animation: dockPopIn 0.34s var(--ease-craft) both;
+}
+@keyframes dockPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.dock-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--charcoal);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease-craft), background-color 0.18s ease;
+}
+.dock-back-btn:hover {
+  background: #232934;
+  transform: translateY(-1px);
+}
+
+.dock-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(17, 19, 23, 0.12);
+  flex: none;
+}
+
+.dock-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock-pills::-webkit-scrollbar { display: none; }
+
+.dock-pill {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-sub);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.dock-pill:hover {
+  background: rgba(17, 19, 23, 0.06);
+  color: var(--ink);
+}
+.dock-pill.is-active {
+  background: #EAF1FE;
+  color: var(--shizhi-blue);
+  font-weight: 600;
+}
+
+.dock-close-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+.dock-close-btn:hover {
+  background: rgba(17, 19, 23, 0.08);
+  color: var(--ink);
+}
+
+@media (max-width: 1024px) {
+  .companion-top,
+  .companion-stage,
+  .slash-ritual-grid {
+    grid-template-columns: 1fr;
+  }
+  .comp-shot-main { width: 100%; }
+  .comp-shot-sub { display: none; }
+  .companion-visual-stack { padding-bottom: 0; }
+}
+
+@media (max-width: 768px) {
+  .quick-return-dock {
+    bottom: 12px;
+    padding: 6px;
+  }
+  .dock-back-btn span {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
    第六幕 · 暖杏×桃金×蓝图渐变拼接 + 可交互重叠扇形扑克画廊
    ========================================================================== */
 .collage-panorama {
