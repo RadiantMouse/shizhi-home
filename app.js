@@ -725,8 +725,99 @@ function initDownload() {
   });
 }
 
+/* ==========================================================================
+   1.5 第零幕：痛点五问丝滑循环播放（支持悬停暂停、点击切题、手动暂停）
+   ========================================================================== */
+function initPrologueLoop() {
+  const stage = document.getElementById('prologue');
+  const slides = Array.from(document.querySelectorAll('#prologueSlides .prologue-slide'));
+  const bars = Array.from(document.querySelectorAll('#prologueBars .p-bar'));
+  const pauseBtn = document.getElementById('prologuePauseBtn');
+  const center = document.getElementById('prologueCenter');
+  if (!stage || !slides.length) return;
+
+  const DURATION = 3800;
+  let current = 0;
+  let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hoverPaused = false;
+  let timer = null;
+
+  function renderSlide(nextIdx) {
+    const prev = current;
+    current = (nextIdx + slides.length) % slides.length;
+
+    slides.forEach((el, idx) => {
+      el.classList.remove('is-active', 'is-leaving');
+      if (idx === current) {
+        el.classList.add('is-active');
+      } else if (idx === prev && prev !== current) {
+        el.classList.add('is-leaving');
+      }
+    });
+
+    bars.forEach((bar, idx) => {
+      bar.classList.remove('is-active', 'is-done');
+      bar.setAttribute('aria-selected', String(idx === current));
+      const fill = bar.querySelector('i');
+      if (fill) {
+        // 重置进度条 CSS 动画
+        fill.style.animation = 'none';
+        void fill.offsetWidth;
+        fill.style.animation = '';
+      }
+      if (idx < current) bar.classList.add('is-done');
+      if (idx === current) bar.classList.add('is-active');
+    });
+  }
+
+  function scheduleNext() {
+    clearTimeout(timer);
+    if (paused || hoverPaused) return;
+    timer = setTimeout(() => {
+      renderSlide(current + 1);
+      scheduleNext();
+    }, DURATION);
+  }
+
+  function syncPausedUI() {
+    const isStopped = paused || hoverPaused;
+    stage.classList.toggle('is-paused', isStopped);
+    if (pauseBtn) {
+      pauseBtn.textContent = paused ? '继续' : '暂停';
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+    }
+    if (isStopped) clearTimeout(timer);
+    else scheduleNext();
+  }
+
+  bars.forEach((bar) => {
+    bar.addEventListener('click', () => {
+      renderSlide(Number(bar.dataset.bar));
+      scheduleNext();
+    });
+  });
+
+  pauseBtn?.addEventListener('click', () => {
+    paused = !paused;
+    syncPausedUI();
+  });
+
+  center?.addEventListener('mouseenter', () => {
+    hoverPaused = true;
+    syncPausedUI();
+  });
+  center?.addEventListener('mouseleave', () => {
+    hoverPaused = false;
+    syncPausedUI();
+  });
+
+  renderSlide(0);
+  syncPausedUI();
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   runPreloader();
+  initPrologueLoop();
   initCinema();
   initNav();
   initAiStudio();

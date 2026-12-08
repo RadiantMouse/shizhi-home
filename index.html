@@ -40,7 +40,7 @@
   <!-- 悬浮毛玻璃胶囊导航 -->
   <header class="floating-nav-wrap" id="floatingNavWrap">
     <nav class="floating-nav" aria-label="主导航">
-      <a class="nav-brand" href="#hero" aria-label="拾知首页">
+      <a class="nav-brand" href="#prologue" aria-label="拾知首页">
         <img src="assets/shizhi-logo.png" alt="拾知标志" width="26" height="26">
         <span class="brand-serif">拾知</span>
         <em class="brand-latin">Shizhi</em>
@@ -80,7 +80,76 @@
 
   <main id="main-content">
     <!-- ================================================================
-         第一幕 · 首屏 Hero（流动弥散渐变 + 移动蓝图网格 Canvas + 多字体字幕动效 + 3 层重叠实机舞台）
+         第零幕 · 痛点循环序幕（5 个灵魂追问循环播放 + 极轻反向思维流，自然引出拾知）
+         ================================================================ -->
+    <section class="prologue-stage" id="prologue" aria-label="学习痛点序幕">
+      <!-- 极轻双轨反向循环思考流（纯 GPU translate3d，营造信息焦虑氛围不抢戏） -->
+      <div class="thought-marquee marquee-top" aria-hidden="true">
+        <div class="marquee-track">
+          <span>刷了又忘</span><i>·</i><span>收藏即吃灰</span><i>·</i><span>蒙对 ABCD 就翻篇</span><i>·</i><span>直接问 AI 拿答案</span><i>·</i><span>笔记沉在箱底</span><i>·</i><span>反复在同一点踩坑</span><i>·</i><span>刷题越刷越麻木</span><i>·</i>
+          <span>刷了又忘</span><i>·</i><span>收藏即吃灰</span><i>·</i><span>蒙对 ABCD 就翻篇</span><i>·</i><span>直接问 AI 拿答案</span><i>·</i><span>笔记沉在箱底</span><i>·</i><span>反复在同一点踩坑</span><i>·</i><span>刷题越刷越麻木</span><i>·</i>
+        </div>
+      </div>
+
+      <div class="prologue-center" id="prologueCenter">
+        <div class="prologue-slides" id="prologueSlides" aria-live="polite">
+          <article class="prologue-slide is-active" data-slide="0">
+            <h2 class="prologue-q"><em class="latin-display">AI</em> 时代，到底该怎样用 <em class="latin-display">AI</em> <span class="hand-ink">学习</span>？</h2>
+            <p class="prologue-a">是让它一秒吐出标准答案替你交差，还是让它逼着你把每一步逻辑讲透？</p>
+          </article>
+
+          <article class="prologue-slide" data-slide="1">
+            <h2 class="prologue-q"><span class="hand-orange">刷题</span>的意义，究竟是什么？</h2>
+            <p class="prologue-a">机械点完一百道别人出的选择题，考场合上书，脑海里却依然一片空白。</p>
+          </article>
+
+          <article class="prologue-slide" data-slide="2">
+            <h2 class="prologue-q">为什么笔记记了几百页，却从未<span class="hand-ink">变成你的</span>？</h2>
+            <p class="prologue-a">记完就关掉，收藏即学会的错觉，让最珍贵的思考在文件夹深处慢慢发霉。</p>
+          </article>
+
+          <article class="prologue-slide" data-slide="3">
+            <h2 class="prologue-q">同一道错题，为何总在<span class="hand-orange">同一个地方</span>绊倒你？</h2>
+            <p class="prologue-a">答错后只扫一眼红叉与解析，却从未真正剖开当时卡壳的思维断层。</p>
+          </article>
+
+          <article class="prologue-slide" data-slide="4">
+            <h2 class="prologue-q">如果每一道题，都长自<span class="hand-ink">你自己的记忆库</span>呢？</h2>
+            <p class="prologue-a">这，就是「拾知」想给这个时代学习者的答案。</p>
+          </article>
+        </div>
+
+        <!-- 5 轨可点击进度条 + 暂停开关 -->
+        <div class="prologue-controls">
+          <div class="prologue-bars" id="prologueBars" role="tablist" aria-label="切换学习痛点问题">
+            <button class="p-bar is-active" type="button" role="tab" aria-selected="true" aria-label="问题 1：AI 时代怎么学习" data-bar="0"><i></i></button>
+            <button class="p-bar" type="button" role="tab" aria-selected="false" aria-label="问题 2：刷题的意义" data-bar="1"><i></i></button>
+            <button class="p-bar" type="button" role="tab" aria-selected="false" aria-label="问题 3：笔记为何没变成你的" data-bar="2"><i></i></button>
+            <button class="p-bar" type="button" role="tab" aria-selected="false" aria-label="问题 4：错题反复踩坑" data-bar="3"><i></i></button>
+            <button class="p-bar" type="button" role="tab" aria-selected="false" aria-label="问题 5：拾知的答案" data-bar="4"><i></i></button>
+          </div>
+          <button class="prologue-pause" id="prologuePauseBtn" type="button" aria-label="暂停或继续循环播放" aria-pressed="false">暂停</button>
+        </div>
+
+        <a class="prologue-scroll-cue" href="#hero">
+          <span>看看拾知的答案</span>
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 4v11" />
+            <polyline points="5.5,10.5 10,15 14.5,10.5" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="thought-marquee marquee-bottom" aria-hidden="true">
+        <div class="marquee-track marquee-reverse">
+          <span>只刷公共死题库</span><i>·</i><span>缺乏苏格拉底式追问</span><i>·</i><span>碎片知识难成体系</span><i>·</i><span>没有复习闭环</span><i>·</i><span>遗忘曲线无人提醒</span><i>·</i><span>假装努力的机械点选</span><i>·</i>
+          <span>只刷公共死题库</span><i>·</i><span>缺乏苏格拉底式追问</span><i>·</i><span>碎片知识难成体系</span><i>·</i><span>没有复习闭环</span><i>·</i><span>遗忘曲线无人提醒</span><i>·</i><span>假装努力的机械点选</span><i>·</i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         第一幕 · 首屏 Hero（流动弥散渐变 + 移动蓝图网格 + 多字体字幕动效 + 3 层重叠实机舞台）
          ================================================================ -->
     <section class="canvas-shell hero-shell" id="hero">
       <div class="hero-card">
@@ -713,7 +782,7 @@
         <div class="footer-cols">
           <div class="footer-col">
             <strong>探索</strong>
-            <a href="#hero">首页序幕</a>
+            <a href="#prologue">首页序幕</a>
             <a href="#cinema">产品宣传片</a>
             <a href="#memory">个人记忆库</a>
             <a href="#custom-types">自创多元题型</a>
