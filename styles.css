@@ -571,9 +571,9 @@ kbd {
   grid-area: 1 / 1;
   width: 100%;
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 16px, 0);
   pointer-events: none;
-  transition: opacity 0.42s var(--ease-craft), transform 0.46s var(--ease-craft);
+  transition: opacity 0.34s var(--ease-craft), transform 0.36s var(--ease-craft);
 }
 .prologue-slide.is-active {
   opacity: 1;

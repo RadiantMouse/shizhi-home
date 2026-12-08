@@ -726,7 +726,7 @@ function initDownload() {
 }
 
 /* ==========================================================================
-   1.5 第零幕：痛点十问极简循环（2 秒一拍利落切换，无进度条与暂停按钮）
+   1.5 第零幕：痛点十问极简循环（2 秒一拍利落切换，永不悬停冻住）
    ========================================================================== */
 function initPrologueLoop() {
   const slides = Array.from(document.querySelectorAll('#prologueSlides .prologue-slide'));
@@ -748,8 +748,6 @@ function initPrologueLoop() {
   }
 
   renderSlide(0);
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
   setInterval(() => {
     renderSlide(current + 1);
   }, 2000);
