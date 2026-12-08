@@ -4,9 +4,7 @@
 
 const SHIZHI_CONFIG = {
   promoVideo: {
-    bvid: 'BV1iUCFzQEEe',
-    src: 'assets/promo-bauhaus-60fps.mp4',
-    poster: 'assets/quiz_cockpit_2x.webp'
+    bvid: 'BV1iUCFzQEEe'
   },
   download: {
     url: '',
@@ -261,178 +259,43 @@ function initNav() {
 }
 
 /* ==========================================================================
-   4. 影院双线路播放（默认 B站国内极速 CDN，支持一键切换备用 60fps 直连）
+   4. 影院宣传片播放（点击封面后按需拉起 B站播放器，极简纯净）
    ========================================================================== */
 function initCinema() {
-  const player = document.getElementById('cinemaPlayer');
-  const video = document.getElementById('promoVideo');
-  const fallback = document.getElementById('cinemaFallback');
-  const buffering = document.getElementById('cinemaBuffering');
-  const bigBtn = document.getElementById('cinemaPlayBig');
-  const playBtn = document.getElementById('ctrlPlayPause');
-  const muteBtn = document.getElementById('ctrlMute');
-  const fsBtn = document.getElementById('ctrlFullscreen');
-  const scrubber = document.getElementById('ctrlScrubber');
-  const timeEl = document.getElementById('ctrlTime');
-  const heroWatchBtn = document.getElementById('heroWatchBtn');
-
-  const srcBiliBtn = document.getElementById('srcBiliBtn');
-  const srcDirectBtn = document.getElementById('srcDirectBtn');
   const biliCover = document.getElementById('biliCover');
   const biliPlayBtn = document.getElementById('biliPlayBtn');
   const biliFrameWrap = document.getElementById('biliFrameWrap');
-  const directWrap = document.getElementById('directWrap');
-  const biliWatchLink = document.getElementById('biliWatchLink');
-
-  if (!player) return;
+  const heroWatchBtn = document.getElementById('heroWatchBtn');
 
   const bvid = (SHIZHI_CONFIG.promoVideo.bvid || '').trim();
-  if (biliWatchLink && bvid) {
-    biliWatchLink.href = `https://www.bilibili.com/video/${bvid}`;
-  }
+  if (!biliFrameWrap || !bvid) return;
 
-  let currentMode = bvid ? 'bilibili' : 'direct';
-  let biliMounted = false;
-  let directInitialized = false;
+  let mounted = false;
 
-  function mountBilibili(autoplay) {
-    if (!biliFrameWrap || !bvid) return;
+  function playPromo() {
     if (biliCover) biliCover.hidden = true;
     biliFrameWrap.hidden = false;
-    if (!biliMounted) {
-      biliMounted = true;
-      const iframe = document.createElement('iframe');
-      iframe.className = 'bili-iframe';
-      iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&autoplay=${autoplay ? 1 : 0}`;
-      iframe.title = '拾知宣传片 - 哔哩哔哩';
-      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
-      iframe.allowFullscreen = true;
-      iframe.referrerPolicy = 'no-referrer';
-      biliFrameWrap.appendChild(iframe);
-    }
+    if (mounted) return;
+    mounted = true;
+    const iframe = document.createElement('iframe');
+    iframe.className = 'bili-iframe';
+    iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&autoplay=1`;
+    iframe.title = '拾知宣传片';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'no-referrer';
+    biliFrameWrap.appendChild(iframe);
   }
 
-  function ensureDirectVideo() {
-    if (!video || directInitialized) return;
-    directInitialized = true;
-    if (SHIZHI_CONFIG.promoVideo.poster) video.poster = SHIZHI_CONFIG.promoVideo.poster;
-    if (SHIZHI_CONFIG.promoVideo.src) video.src = SHIZHI_CONFIG.promoVideo.src;
-    else showFallback();
-  }
-
-  function setMode(mode) {
-    currentMode = mode;
-    player.dataset.source = mode;
-    srcBiliBtn?.classList.toggle('is-active', mode === 'bilibili');
-    srcBiliBtn?.setAttribute('aria-selected', String(mode === 'bilibili'));
-    srcDirectBtn?.classList.toggle('is-active', mode === 'direct');
-    srcDirectBtn?.setAttribute('aria-selected', String(mode === 'direct'));
-
-    if (mode === 'bilibili') {
-      if (video && !video.paused) video.pause();
-      if (directWrap) directWrap.hidden = true;
-      if (biliMounted) {
-        if (biliCover) biliCover.hidden = true;
-        if (biliFrameWrap) biliFrameWrap.hidden = false;
-      } else {
-        if (biliCover) biliCover.hidden = false;
-        if (biliFrameWrap) biliFrameWrap.hidden = true;
-      }
-    } else {
-      if (biliCover) biliCover.hidden = true;
-      if (biliFrameWrap) {
-        biliFrameWrap.hidden = true;
-        biliFrameWrap.innerHTML = '';
-        biliMounted = false;
-      }
-      if (directWrap) directWrap.hidden = false;
-      ensureDirectVideo();
-    }
-  }
-
-  srcBiliBtn?.addEventListener('click', () => setMode('bilibili'));
-  srcDirectBtn?.addEventListener('click', () => setMode('direct'));
-  biliPlayBtn?.addEventListener('click', () => mountBilibili(true));
-  biliCover?.addEventListener('click', (e) => {
-    if (e.target !== biliPlayBtn) mountBilibili(true);
+  biliPlayBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playPromo();
   });
-
-  function showFallback() {
-    if (fallback) fallback.hidden = false;
-    if (bigBtn) bigBtn.hidden = true;
-    if (buffering) buffering.hidden = true;
-    const ctrls = document.getElementById('cinemaControls');
-    if (ctrls) ctrls.hidden = true;
-  }
-
-  if (video) {
-    video.addEventListener('error', showFallback);
-    video.addEventListener('waiting', () => {
-      if (buffering && !video.paused) buffering.hidden = false;
-    });
-    video.addEventListener('playing', () => {
-      if (buffering) buffering.hidden = true;
-    });
-    video.addEventListener('canplay', () => {
-      if (buffering) buffering.hidden = true;
-    });
-    video.addEventListener('loadedmetadata', () => {
-      if (timeEl) timeEl.textContent = `00:00 / ${formatTime(video.duration)}`;
-    });
-    video.addEventListener('timeupdate', () => {
-      if (!video.duration) return;
-      if (scrubber) scrubber.value = String(Math.round((video.currentTime / video.duration) * 1000));
-      if (timeEl) timeEl.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-    });
-    video.addEventListener('play', () => {
-      player.dataset.state = 'playing';
-      if (video.readyState < 3 && buffering) buffering.hidden = false;
-    });
-    video.addEventListener('pause', () => {
-      player.dataset.state = 'paused';
-      if (buffering) buffering.hidden = true;
-    });
-    video.addEventListener('ended', () => {
-      player.dataset.state = 'idle';
-      if (buffering) buffering.hidden = true;
-    });
-  }
-
-  function togglePlay() {
-    if (!video || (fallback && !fallback.hidden)) return;
-    if (video.paused || video.ended) video.play().catch(() => {});
-    else video.pause();
-  }
-
-  bigBtn?.addEventListener('click', togglePlay);
-  playBtn?.addEventListener('click', togglePlay);
-  video?.addEventListener('click', togglePlay);
-
-  scrubber?.addEventListener('input', () => {
-    if (!video || !video.duration) return;
-    video.currentTime = (Number(scrubber.value) / 1000) * video.duration;
-  });
-  muteBtn?.addEventListener('click', () => {
-    if (!video) return;
-    video.muted = !video.muted;
-    player.dataset.muted = String(video.muted);
-  });
-  fsBtn?.addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
-  });
+  biliCover?.addEventListener('click', playPromo);
 
   heroWatchBtn?.addEventListener('click', () => {
-    setTimeout(() => {
-      if (currentMode === 'bilibili') {
-        mountBilibili(true);
-      } else if (video && fallback && fallback.hidden && video.paused) {
-        video.play().catch(() => {});
-      }
-    }, 520);
+    setTimeout(playPromo, 480);
   });
-
-  setMode(currentMode);
 }
 
 /* ==========================================================================
