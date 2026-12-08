@@ -7,9 +7,9 @@ const SHIZHI_CONFIG = {
     bvid: 'BV1iUCFzQEEe'
   },
   download: {
-    url: '',
+    url: 'https://github.com/RadiantMouse/shizhi-home/releases/latest/download/Shizhi-Setup.exe',
     fileName: 'Shizhi-Setup.exe',
-    buttonText: '下载拾知桌面版（Windows）'
+    buttonText: '免费下载拾知桌面版（Windows）'
   }
 };
 
