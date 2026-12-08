@@ -896,8 +896,87 @@ kbd {
 
 .cinema-top {
   max-width: 720px;
-  margin: 0 auto 36px;
+  margin: 0 auto 28px;
   text-align: center;
+}
+.cinema-source-bar {
+  margin-top: 20px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.source-pill {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--light-sub);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.source-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.source-pill.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--ink);
+}
+.source-ext-link {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #FFB074;
+  transition: opacity 0.18s ease;
+}
+.source-ext-link:hover {
+  opacity: 0.85;
+}
+
+.bili-cover,
+.bili-frame-wrap,
+.direct-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bili-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.76);
+  transition: transform 0.5s var(--ease-craft), filter 0.35s ease;
+}
+.bili-cover:hover .bili-cover-img {
+  transform: scale(1.02);
+  filter: brightness(0.84);
+}
+.bili-cover-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  background: rgba(8, 14, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--light-text);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bili-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
 }
 .card-serif-title {
   margin: 0 0 12px;

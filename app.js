@@ -4,6 +4,7 @@
 
 const SHIZHI_CONFIG = {
   promoVideo: {
+    bvid: 'BV1iUCFzQEEe',
     src: 'assets/promo-bauhaus-60fps.mp4',
     poster: 'assets/quiz_cockpit_2x.webp'
   },
@@ -260,7 +261,7 @@ function initNav() {
 }
 
 /* ==========================================================================
-   4. 影院 60fps 宣传片播控（支持无缝切换到已预缓冲的内存 Blob）
+   4. 影院双线路播放（默认 B站国内极速 CDN，支持一键切换备用 60fps 直连）
    ========================================================================== */
 function initCinema() {
   const player = document.getElementById('cinemaPlayer');
@@ -275,11 +276,86 @@ function initCinema() {
   const timeEl = document.getElementById('ctrlTime');
   const heroWatchBtn = document.getElementById('heroWatchBtn');
 
-  if (!player || !video) return;
+  const srcBiliBtn = document.getElementById('srcBiliBtn');
+  const srcDirectBtn = document.getElementById('srcDirectBtn');
+  const biliCover = document.getElementById('biliCover');
+  const biliPlayBtn = document.getElementById('biliPlayBtn');
+  const biliFrameWrap = document.getElementById('biliFrameWrap');
+  const directWrap = document.getElementById('directWrap');
+  const biliWatchLink = document.getElementById('biliWatchLink');
 
-  if (SHIZHI_CONFIG.promoVideo.poster) video.poster = SHIZHI_CONFIG.promoVideo.poster;
-  if (SHIZHI_CONFIG.promoVideo.src) video.src = SHIZHI_CONFIG.promoVideo.src;
-  else showFallback();
+  if (!player) return;
+
+  const bvid = (SHIZHI_CONFIG.promoVideo.bvid || '').trim();
+  if (biliWatchLink && bvid) {
+    biliWatchLink.href = `https://www.bilibili.com/video/${bvid}`;
+  }
+
+  let currentMode = bvid ? 'bilibili' : 'direct';
+  let biliMounted = false;
+  let directInitialized = false;
+
+  function mountBilibili(autoplay) {
+    if (!biliFrameWrap || !bvid) return;
+    if (biliCover) biliCover.hidden = true;
+    biliFrameWrap.hidden = false;
+    if (!biliMounted) {
+      biliMounted = true;
+      const iframe = document.createElement('iframe');
+      iframe.className = 'bili-iframe';
+      iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&autoplay=${autoplay ? 1 : 0}`;
+      iframe.title = '拾知宣传片 - 哔哩哔哩';
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'no-referrer';
+      biliFrameWrap.appendChild(iframe);
+    }
+  }
+
+  function ensureDirectVideo() {
+    if (!video || directInitialized) return;
+    directInitialized = true;
+    if (SHIZHI_CONFIG.promoVideo.poster) video.poster = SHIZHI_CONFIG.promoVideo.poster;
+    if (SHIZHI_CONFIG.promoVideo.src) video.src = SHIZHI_CONFIG.promoVideo.src;
+    else showFallback();
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    player.dataset.source = mode;
+    srcBiliBtn?.classList.toggle('is-active', mode === 'bilibili');
+    srcBiliBtn?.setAttribute('aria-selected', String(mode === 'bilibili'));
+    srcDirectBtn?.classList.toggle('is-active', mode === 'direct');
+    srcDirectBtn?.setAttribute('aria-selected', String(mode === 'direct'));
+
+    if (mode === 'bilibili') {
+      if (video && !video.paused) video.pause();
+      if (directWrap) directWrap.hidden = true;
+      if (biliMounted) {
+        if (biliCover) biliCover.hidden = true;
+        if (biliFrameWrap) biliFrameWrap.hidden = false;
+      } else {
+        if (biliCover) biliCover.hidden = false;
+        if (biliFrameWrap) biliFrameWrap.hidden = true;
+      }
+    } else {
+      if (biliCover) biliCover.hidden = true;
+      if (biliFrameWrap) {
+        biliFrameWrap.hidden = true;
+        biliFrameWrap.innerHTML = '';
+        biliMounted = false;
+      }
+      if (directWrap) directWrap.hidden = false;
+      ensureDirectVideo();
+    }
+  }
+
+  srcBiliBtn?.addEventListener('click', () => setMode('bilibili'));
+  srcDirectBtn?.addEventListener('click', () => setMode('direct'));
+  biliPlayBtn?.addEventListener('click', () => mountBilibili(true));
+  biliCover?.addEventListener('click', (e) => {
+    if (e.target !== biliPlayBtn) mountBilibili(true);
+  });
 
   function showFallback() {
     if (fallback) fallback.hidden = false;
@@ -289,52 +365,55 @@ function initCinema() {
     if (ctrls) ctrls.hidden = true;
   }
 
-  video.addEventListener('error', showFallback);
-  video.addEventListener('waiting', () => {
-    if (buffering && !video.paused) buffering.hidden = false;
-  });
-  video.addEventListener('playing', () => {
-    if (buffering) buffering.hidden = true;
-  });
-  video.addEventListener('canplay', () => {
-    if (buffering) buffering.hidden = true;
-  });
-  video.addEventListener('loadedmetadata', () => {
-    if (timeEl) timeEl.textContent = `00:00 / ${formatTime(video.duration)}`;
-  });
-  video.addEventListener('timeupdate', () => {
-    if (!video.duration) return;
-    if (scrubber) scrubber.value = String(Math.round((video.currentTime / video.duration) * 1000));
-    if (timeEl) timeEl.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-  });
-  video.addEventListener('play', () => {
-    player.dataset.state = 'playing';
-    if (video.readyState < 3 && buffering) buffering.hidden = false;
-  });
-  video.addEventListener('pause', () => {
-    player.dataset.state = 'paused';
-    if (buffering) buffering.hidden = true;
-  });
-  video.addEventListener('ended', () => {
-    player.dataset.state = 'idle';
-    if (buffering) buffering.hidden = true;
-  });
+  if (video) {
+    video.addEventListener('error', showFallback);
+    video.addEventListener('waiting', () => {
+      if (buffering && !video.paused) buffering.hidden = false;
+    });
+    video.addEventListener('playing', () => {
+      if (buffering) buffering.hidden = true;
+    });
+    video.addEventListener('canplay', () => {
+      if (buffering) buffering.hidden = true;
+    });
+    video.addEventListener('loadedmetadata', () => {
+      if (timeEl) timeEl.textContent = `00:00 / ${formatTime(video.duration)}`;
+    });
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      if (scrubber) scrubber.value = String(Math.round((video.currentTime / video.duration) * 1000));
+      if (timeEl) timeEl.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    });
+    video.addEventListener('play', () => {
+      player.dataset.state = 'playing';
+      if (video.readyState < 3 && buffering) buffering.hidden = false;
+    });
+    video.addEventListener('pause', () => {
+      player.dataset.state = 'paused';
+      if (buffering) buffering.hidden = true;
+    });
+    video.addEventListener('ended', () => {
+      player.dataset.state = 'idle';
+      if (buffering) buffering.hidden = true;
+    });
+  }
 
   function togglePlay() {
-    if (fallback && !fallback.hidden) return;
+    if (!video || (fallback && !fallback.hidden)) return;
     if (video.paused || video.ended) video.play().catch(() => {});
     else video.pause();
   }
 
   bigBtn?.addEventListener('click', togglePlay);
   playBtn?.addEventListener('click', togglePlay);
-  video.addEventListener('click', togglePlay);
+  video?.addEventListener('click', togglePlay);
 
   scrubber?.addEventListener('input', () => {
-    if (!video.duration) return;
+    if (!video || !video.duration) return;
     video.currentTime = (Number(scrubber.value) / 1000) * video.duration;
   });
   muteBtn?.addEventListener('click', () => {
+    if (!video) return;
     video.muted = !video.muted;
     player.dataset.muted = String(video.muted);
   });
@@ -342,11 +421,18 @@ function initCinema() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
   });
+
   heroWatchBtn?.addEventListener('click', () => {
     setTimeout(() => {
-      if (fallback && fallback.hidden && video.paused) video.play().catch(() => {});
-    }, 600);
+      if (currentMode === 'bilibili') {
+        mountBilibili(true);
+      } else if (video && fallback && fallback.hidden && video.paused) {
+        video.play().catch(() => {});
+      }
+    }, 520);
   });
+
+  setMode(currentMode);
 }
 
 /* ==========================================================================

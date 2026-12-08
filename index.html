@@ -221,51 +221,72 @@
             两分钟，看一场复习如何<span class="hand-light">彻底不同</span>。
           </h2>
           <p class="card-sub-light" data-subtitle-blur>从清晨的每日门禁，到 AI 陪你剖开错因，再到按下一刀斩的干脆瞬间。</p>
+
+          <div class="cinema-source-bar" role="tablist" aria-label="选择视频播放线路">
+            <button class="source-pill is-active" id="srcBiliBtn" type="button" role="tab" aria-selected="true">极速线路 · B站高清</button>
+            <button class="source-pill" id="srcDirectBtn" type="button" role="tab" aria-selected="false">备用直连 · 60fps</button>
+            <a class="source-ext-link" id="biliWatchLink" href="https://www.bilibili.com/video/BV1iUCFzQEEe" target="_blank" rel="noopener noreferrer">前往 B站观看 ↗</a>
+          </div>
         </div>
 
-        <div class="cinema-player" id="cinemaPlayer" data-state="idle">
+        <div class="cinema-player" id="cinemaPlayer" data-state="idle" data-source="bilibili">
           <div class="cinema-stage">
-            <video id="promoVideo" class="cinema-video" playsinline preload="auto" poster="assets/quiz_cockpit_2x.webp" aria-label="拾知产品宣传片"></video>
-
-            <div class="cinema-buffering" id="cinemaBuffering" hidden aria-live="polite">
-              <span class="buffer-spinner" aria-hidden="true"></span>
-              <span>正在缓冲 60fps 宣传片…</span>
+            <!-- B站国内极速 CDN 播放器容器（点击播放后再加载，零拖慢首屏） -->
+            <div class="bili-cover" id="biliCover">
+              <img src="assets/quiz_cockpit_2x.webp" alt="拾知宣传片封面" class="bili-cover-img">
+              <button class="cinema-play-btn" id="biliPlayBtn" type="button" aria-label="使用 B站极速线路播放拾知宣传片">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="8,5 20,12 8,19" />
+                </svg>
+              </button>
+              <span class="bili-cover-badge">B站国内极速 CDN · 点击立即播放</span>
             </div>
+            <div class="bili-frame-wrap" id="biliFrameWrap" hidden></div>
 
-            <div class="cinema-fallback" id="cinemaFallback" hidden>
-              <img src="assets/quiz_cockpit_2x.webp" alt="拾知宣传片待映封面" class="cinema-fallback-img">
-              <div class="cinema-fallback-msg">
-                <p class="fallback-title">新版宣传片即将上线</p>
-                <p class="fallback-sub">新片渲染完成后将在此呈现完整实机影片。</p>
+            <!-- 备用直连 MP4 播放器（默认不预加载，切到备用线路才按需加载） -->
+            <div class="direct-wrap" id="directWrap" hidden>
+              <video id="promoVideo" class="cinema-video" playsinline preload="none" poster="assets/quiz_cockpit_2x.webp" aria-label="拾知产品宣传片"></video>
+
+              <div class="cinema-buffering" id="cinemaBuffering" hidden aria-live="polite">
+                <span class="buffer-spinner" aria-hidden="true"></span>
+                <span>正在缓冲 60fps 宣传片…</span>
               </div>
-            </div>
 
-            <button class="cinema-play-btn" id="cinemaPlayBig" type="button" aria-label="播放宣传片">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="8,5 20,12 8,19" />
-              </svg>
-            </button>
+              <div class="cinema-fallback" id="cinemaFallback" hidden>
+                <img src="assets/quiz_cockpit_2x.webp" alt="拾知宣传片待映封面" class="cinema-fallback-img">
+                <div class="cinema-fallback-msg">
+                  <p class="fallback-title">直连线路加载失败</p>
+                  <p class="fallback-sub">建议切回「极速线路 · B站高清」流畅观看。</p>
+                </div>
+              </div>
 
-            <div class="cinema-bar" id="cinemaControls">
-              <button class="c-btn" id="ctrlPlayPause" type="button" aria-label="播放或暂停">
-                <svg class="i-play" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><polygon points="6,4 16,10 6,16" /></svg>
-                <svg class="i-pause" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.5" height="12" rx="1" /><rect x="11.5" y="4" width="3.5" height="12" rx="1" /></svg>
+              <button class="cinema-play-btn" id="cinemaPlayBig" type="button" aria-label="播放宣传片">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="8,5 20,12 8,19" />
+                </svg>
               </button>
 
-              <span class="c-time" id="ctrlTime">00:00 / 00:00</span>
+              <div class="cinema-bar" id="cinemaControls">
+                <button class="c-btn" id="ctrlPlayPause" type="button" aria-label="播放或暂停">
+                  <svg class="i-play" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><polygon points="6,4 16,10 6,16" /></svg>
+                  <svg class="i-pause" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.5" height="12" rx="1" /><rect x="11.5" y="4" width="3.5" height="12" rx="1" /></svg>
+                </button>
 
-              <label class="c-range-wrap" aria-label="播放进度">
-                <input class="c-range" id="ctrlScrubber" type="range" min="0" max="1000" value="0" step="1">
-              </label>
+                <span class="c-time" id="ctrlTime">00:00 / 00:00</span>
 
-              <button class="c-btn" id="ctrlMute" type="button" aria-label="静音或取消静音">
-                <svg class="i-vol" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4,8 7.5,8 12,4.5 12,15.5 7.5,12 4,12" /><path d="M14.8 7.5a3.8 3.8 0 0 1 0 5" /></svg>
-                <svg class="i-muted" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4,8 7.5,8 12,4.5 12,15.5 7.5,12 4,12" /><line x1="14.5" y1="8" x2="18" y2="11.5" /><line x1="18" y1="8" x2="14.5" y2="11.5" /></svg>
-              </button>
+                <label class="c-range-wrap" aria-label="播放进度">
+                  <input class="c-range" id="ctrlScrubber" type="range" min="0" max="1000" value="0" step="1">
+                </label>
 
-              <button class="c-btn" id="ctrlFullscreen" type="button" aria-label="全屏播放">
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,8 4,4 8,4" /><polyline points="12,4 16,4 16,8" /><polyline points="16,12 16,16 12,16" /><polyline points="8,16 4,16 4,12" /></svg>
-              </button>
+                <button class="c-btn" id="ctrlMute" type="button" aria-label="静音或取消静音">
+                  <svg class="i-vol" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4,8 7.5,8 12,4.5 12,15.5 7.5,12 4,12" /><path d="M14.8 7.5a3.8 3.8 0 0 1 0 5" /></svg>
+                  <svg class="i-muted" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="4,8 7.5,8 12,4.5 12,15.5 7.5,12 4,12" /><line x1="14.5" y1="8" x2="18" y2="11.5" /><line x1="18" y1="8" x2="14.5" y2="11.5" /></svg>
+                </button>
+
+                <button class="c-btn" id="ctrlFullscreen" type="button" aria-label="全屏播放">
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,8 4,4 8,4" /><polyline points="12,4 16,4 16,8" /><polyline points="16,12 16,16 12,16" /><polyline points="8,16 4,16 4,12" /></svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
