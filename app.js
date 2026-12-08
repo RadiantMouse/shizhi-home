@@ -427,6 +427,29 @@ function initAiStudio() {
   });
 
   load('blank');
+
+  return { load, streamAi, slash, restore };
+}
+
+/* ==========================================================================
+   5.5 核心宣言 5 枚快捷图标联动（点击丝滑跳达并自动触发对应高光演示）
+   ========================================================================== */
+function initPillarShortcuts(studio) {
+  document.querySelectorAll('[data-pillar-action]').forEach((item) => {
+    item.addEventListener('click', () => {
+      const action = item.dataset.pillarAction;
+      if (!studio) return;
+      if (action === 'types') {
+        studio.load('feynman');
+      } else if (action === 'ai') {
+        studio.load('blank');
+        setTimeout(() => studio.streamAi(), 520);
+      } else if (action === 'slash') {
+        studio.load('essay');
+        setTimeout(() => studio.slash(), 680);
+      }
+    });
+  });
 }
 
 /* ==========================================================================
@@ -492,7 +515,8 @@ window.addEventListener('DOMContentLoaded', () => {
   runPreloader();
   initCinema();
   initNav();
-  initAiStudio();
+  const studio = initAiStudio();
+  initPillarShortcuts(studio);
   initLightbox();
   initDownload();
   initLightweightMotion();
