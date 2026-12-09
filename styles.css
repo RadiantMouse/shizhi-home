@@ -2208,6 +2208,70 @@ kbd {
 .footer-col strong { font-size: 13px; font-weight: 600; color: var(--light-text); margin-bottom: 4px; }
 .footer-col a { font-size: 14px; color: var(--light-muted); transition: color 0.16s ease; }
 .footer-col a:hover { color: var(--light-text); }
+.footer-contact {
+  margin-top: 32px;
+  padding: 22px 26px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+.footer-contact-copy { max-width: 560px; }
+.footer-contact-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: #f59e0b;
+  margin-bottom: 8px;
+}
+.footer-contact-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--light-text);
+}
+.footer-contact-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--light-muted);
+}
+.footer-contact-desc strong { color: var(--light-text); font-weight: 600; }
+.footer-qr-card {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 10px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: zoom-in;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.footer-qr-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.footer-qr-card img {
+  width: 136px;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+}
+.footer-qr-card span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #38465a;
+}
 .footer-bottom { padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--light-muted); }
 
 /* 灯箱 */
@@ -2217,7 +2281,8 @@ kbd {
 .lightbox-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line-soft); font-size: 14px; font-weight: 500; color: var(--ink); }
 .lightbox-close { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(17, 19, 23, 0.06); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .lightbox-close:hover { background: rgba(17, 19, 23, 0.14); }
-.lightbox-body img { width: 100%; height: auto; display: block; }
+.lightbox-body { padding: 14px; background: #f8fafc; display: flex; justify-content: center; }
+.lightbox-body img { max-width: 100%; max-height: 78vh; width: auto; height: auto; display: block; border-radius: 12px; }
 
 /* ==========================================================================
    响应式适配
@@ -2247,6 +2312,7 @@ kbd {
   .nav-links, .nav-link-quiet, .nav-actions .pill-btn { display: none; }
   .nav-menu-btn { display: inline-flex; }
   .fan-deck, .sketch-grid-2x2, .footer-cols { grid-template-columns: 1fr; }
+  .footer-contact { flex-direction: column; align-items: flex-start; padding: 20px; }
   .hero-cta-row .pill-btn, .cta-buttons .pill-btn, .ui-actions .pill-btn { width: 100%; }
   .c-time { display: none; }
   .collage-stack { min-height: 290px; }
