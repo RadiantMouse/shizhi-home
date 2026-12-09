@@ -4,10 +4,12 @@
 
 const SHIZHI_CONFIG = {
   promoVideo: {
+    mp4Url: 'https://shizhi-dist-2026.oss-cn-hangzhou.aliyuncs.com/%E6%8B%BE%E7%9F%A5_%E5%AE%A3%E4%BC%A0%E7%89%87_%E5%8C%85%E8%B1%AA%E6%96%AF60fps%E4%B8%9D%E6%BB%91%E7%89%88.mp4',
+    poster: 'assets/quiz_cockpit_2x.webp',
     bvid: 'BV1iUCFzQEEe'
   },
   download: {
-    url: 'https://efqdsnoyhlspncyhmvdz.supabase.co/storage/v1/object/public/releases/Shizhi-Setup.exe?download=Shizhi-Setup.exe',
+    url: 'https://shizhi-dist-2026.oss-cn-hangzhou.aliyuncs.com/Shizhi-Setup.exe',
     fileName: 'Shizhi-Setup.exe',
     buttonText: '免费下载拾知桌面版（Windows）'
   }
@@ -259,7 +261,7 @@ function initNav() {
 }
 
 /* ==========================================================================
-   4. 影院宣传片播放（点击封面后按需拉起 B站播放器，极简纯净）
+   4. 影院宣传片播放（点击封面按需挂载阿里云 OSS 原生 60fps MP4，异常自动兜底 B站）
    ========================================================================== */
 function initCinema() {
   const biliCover = document.getElementById('biliCover');
@@ -267,16 +269,15 @@ function initCinema() {
   const biliFrameWrap = document.getElementById('biliFrameWrap');
   const heroWatchBtn = document.getElementById('heroWatchBtn');
 
+  const mp4Url = (SHIZHI_CONFIG.promoVideo.mp4Url || '').trim();
   const bvid = (SHIZHI_CONFIG.promoVideo.bvid || '').trim();
-  if (!biliFrameWrap || !bvid) return;
+  if (!biliFrameWrap || (!mp4Url && !bvid)) return;
 
   let mounted = false;
 
-  function playPromo() {
-    if (biliCover) biliCover.hidden = true;
-    biliFrameWrap.hidden = false;
-    if (mounted) return;
-    mounted = true;
+  function mountBiliFallback() {
+    if (!bvid) return;
+    biliFrameWrap.innerHTML = '';
     const iframe = document.createElement('iframe');
     iframe.className = 'bili-iframe';
     iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=1&high_quality=1&danmaku=0&autoplay=1`;
@@ -285,6 +286,34 @@ function initCinema() {
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'no-referrer';
     biliFrameWrap.appendChild(iframe);
+  }
+
+  function playPromo() {
+    if (biliCover) biliCover.hidden = true;
+    biliFrameWrap.hidden = false;
+    if (mounted) {
+      const existing = biliFrameWrap.querySelector('video');
+      if (existing) existing.play().catch(() => {});
+      return;
+    }
+    mounted = true;
+    if (mp4Url) {
+      const video = document.createElement('video');
+      video.className = 'bili-iframe';
+      video.src = mp4Url;
+      video.poster = SHIZHI_CONFIG.promoVideo.poster || '';
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#040a14;display:block;';
+      video.addEventListener('error', () => {
+        if (bvid) mountBiliFallback();
+      }, { once: true });
+      biliFrameWrap.appendChild(video);
+      video.play().catch(() => {});
+      return;
+    }
+    mountBiliFallback();
   }
 
   biliPlayBtn?.addEventListener('click', (e) => {
